@@ -1,0 +1,3240 @@
+{
+ "STAT": {
+  "fer": [
+   "Ferocity",
+   "Attacks deal X more damage."
+  ],
+  "shk": [
+   "Shaken",
+   "Deals 25% less damage. Lasts X turns."
+  ],
+  "exp": [
+   "Exposed",
+   "Takes 50% more damage. Lasts X turns."
+  ],
+  "chill": [
+   "Chill",
+   "Deals 25% less damage and gains 25% less Block. Lasts X turns."
+  ],
+  "thorns": [
+   "Thorns",
+   "When an enemy hits you, it takes X damage. Ends next turn."
+  ],
+  "dam": [
+   "Dam",
+   "Gain X Block at the start of next turn."
+  ],
+  "howl": [
+   "Howl",
+   "Pack cards deal X more damage."
+  ],
+  "mig": [
+   "Migration",
+   "Draw X extra cards each turn."
+  ],
+  "stash": [
+   "Stash",
+   "Gain X Energy at the start of next turn."
+  ],
+  "watch": [
+   "Watch",
+   "Gain X Block at the start of each turn."
+  ],
+  "mist": [
+   "Morpho",
+   "Chill ALL enemies X at the start of each turn."
+  ],
+  "sting": [
+   "Jellyfish",
+   "Deal X damage to ALL enemies at the start of each turn."
+  ]
+ },
+ "CARDS": {
+  "husky-bite": {
+   "n": "Husky Bite",
+   "a": "🐺",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 6 damage."
+  },
+  "ermine-flurry": {
+   "n": "Ermine Flurry",
+   "a": "🐁",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "tg": 1,
+   "d": "Deal 3 damage twice."
+  },
+  "goshawk-dive": {
+   "n": "Goshawk Dive",
+   "a": "🦅",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "tg": 1,
+   "d": "Deal 5 damage. Chill 1."
+  },
+  "lemming-burrow": {
+   "n": "Lemming Burrow",
+   "a": "🐹",
+   "c": 1,
+   "t": "skl",
+   "r": "starter",
+   "d": "Gain 5 Block."
+  },
+  "marten-ambush": {
+   "n": "Pine Marten Ambush",
+   "a": "🦦",
+   "c": 2,
+   "t": "atk",
+   "r": "starter",
+   "tg": 1,
+   "d": "Deal 9 damage. Exposed 2."
+  },
+  "jay-cache": {
+   "n": "Canada Jay Cache",
+   "a": "🐦",
+   "c": 0,
+   "t": "skl",
+   "r": "starter",
+   "d": "Draw 1 card."
+  },
+  "beaver-dam": {
+   "n": "Beaver Dam",
+   "a": "🦫",
+   "c": 1,
+   "t": "skl",
+   "r": "signature",
+   "d": "Gain 7 Block. Next turn, gain 3 Block."
+  },
+  "wolf-bite": {
+   "n": "Wolf Bite",
+   "a": "🐺",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 5 damage. Pack: deal 3 more."
+  },
+  "fox-trail": {
+   "n": "Red Fox Trail",
+   "a": "🦊",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 4 damage. Pack: draw 1 card."
+  },
+  "muskox-circle": {
+   "n": "Muskox Circle",
+   "a": "🐂",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "pack": 1,
+   "d": "Gain 6 Block. Pack: gain 4 more Block."
+  },
+  "elk-stampede": {
+   "n": "Elk Stampede",
+   "a": "🦌",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "pack": 1,
+   "d": "Deal 6 damage to ALL enemies. Pack: deal 3 more."
+  },
+  "hare-dash": {
+   "n": "Hare Dash",
+   "a": "🐇",
+   "c": 0,
+   "t": "skl",
+   "r": "common",
+   "d": "Gain 3 Block. Draw 1 card."
+  },
+  "ravens-trick": {
+   "n": "Raven's Trick",
+   "a": "🐦‍⬛",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "tg": 1,
+   "d": "Chill 2. Draw 1 card."
+  },
+  "porcupine-quills": {
+   "n": "Porcupine Quills",
+   "a": "🦔",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "d": "Gain 6 Block. Thorns 3 this turn."
+  },
+  "lynx-pounce": {
+   "n": "Lynx Pounce",
+   "a": "🐈",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "tg": 1,
+   "d": "Deal 7 damage. Pounce: deal 4 more."
+  },
+  "moose-charge": {
+   "n": "Moose Charge",
+   "a": "🫎",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "tg": 1,
+   "d": "Deal 14 damage. Exposed 1."
+  },
+  "silent-owl": {
+   "n": "Silent Owl",
+   "a": "🦉",
+   "c": 1,
+   "t": "atk",
+   "r": "uncommon",
+   "tg": 1,
+   "d": "Deal 7 damage. Ignores Block."
+  },
+  "wolverine-fury": {
+   "n": "Wolverine Fury",
+   "a": "🦡",
+   "c": 1,
+   "t": "atk",
+   "r": "uncommon",
+   "tg": 1,
+   "d": "Deal 4 damage twice. Below half HP: three times."
+  },
+  "howl-at-the-moon": {
+   "n": "Howl at the Moon",
+   "a": "🌕",
+   "c": 1,
+   "t": "pwr",
+   "r": "uncommon",
+   "d": "Your Pack cards deal 2 more damage."
+  },
+  "grizzly-maul": {
+   "n": "Grizzly Maul",
+   "a": "🐻",
+   "c": 3,
+   "t": "atk",
+   "r": "rare",
+   "tg": 1,
+   "d": "Deal 24 damage. Chill 2."
+  },
+  "hibernate": {
+   "n": "Hibernate",
+   "a": "💤",
+   "c": 2,
+   "t": "skl",
+   "r": "rare",
+   "ex": 1,
+   "d": "Heal 10 HP. Gain 12 Block. End your turn. Release."
+  },
+  "caribou-migration": {
+   "n": "Caribou Migration",
+   "a": "🦌",
+   "c": 2,
+   "t": "pwr",
+   "r": "rare",
+   "d": "At the start of each turn, draw 1 extra card."
+  },
+  "wood-bison": {
+   "n": "Wood Bison",
+   "a": "🦬",
+   "c": 2,
+   "t": "skl",
+   "r": "uncommon",
+   "pack": 1,
+   "d": "Gain 11 Block. Pack: gain 5 more Block."
+  },
+  "loon-call": {
+   "n": "Loon Call",
+   "a": "🦆",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "d": "Chill ALL enemies 1. Draw 1 card."
+  },
+  "red-squirrel": {
+   "n": "Red Squirrel Stash",
+   "a": "🐿️",
+   "c": 0,
+   "t": "skl",
+   "r": "common",
+   "d": "Gain 3 Block. Next turn, gain 1 Energy."
+  },
+  "otter-slide": {
+   "n": "Otter Slide",
+   "a": "🦦",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "tg": 1,
+   "d": "Deal 5 damage. Draw 1 card."
+  },
+  "jackal-bite": {
+   "n": "Jackal Bite",
+   "a": "🐕",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "savannah",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 9 damage."
+  },
+  "mongoose-strike": {
+   "n": "Mongoose Strike",
+   "a": "🦦",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 5 damage twice."
+  },
+  "secretary-kick": {
+   "n": "Secretary Bird Kick",
+   "a": "🦩",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 8 damage. Shaken 1."
+  },
+  "tortoise-shell": {
+   "n": "Tortoise Shell",
+   "a": "🐢",
+   "c": 1,
+   "t": "skl",
+   "r": "starter",
+   "b": "savannah",
+   "d": "Gain 8 Block."
+  },
+  "leopard-ambush": {
+   "n": "Leopard Ambush",
+   "a": "🐆",
+   "c": 2,
+   "t": "atk",
+   "r": "starter",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 14 damage. Exposed 2."
+  },
+  "weaver-nest": {
+   "n": "Weaver Nest",
+   "a": "🪺",
+   "c": 0,
+   "t": "skl",
+   "r": "starter",
+   "b": "savannah",
+   "d": "Draw 1 card."
+  },
+  "aardvark-dig": {
+   "n": "Aardvark Dig",
+   "a": "🐽",
+   "c": 1,
+   "t": "skl",
+   "r": "signature",
+   "b": "savannah",
+   "d": "Gain 9 Block. Next turn, gain 6 Block."
+  },
+  "zebra-dazzle": {
+   "n": "Zebra Dazzle",
+   "a": "🦓",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Gain 8 Block. Shaken 1."
+  },
+  "meerkat-lookout": {
+   "n": "Meerkat Lookout",
+   "a": "🐾",
+   "c": 0,
+   "t": "skl",
+   "r": "common",
+   "b": "savannah",
+   "d": "Gain 3 Block. Draw 1 card."
+  },
+  "wild-dog-pack": {
+   "n": "Wild Dog Pack",
+   "a": "🐕",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "savannah",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 6 damage. Pack: deal it twice."
+  },
+  "impala-leap": {
+   "n": "Impala Leap",
+   "a": "🦌",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "b": "savannah",
+   "d": "Gain 11 Block. Pounce: draw 1 card."
+  },
+  "warthog-charge": {
+   "n": "Warthog Charge",
+   "a": "🐗",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 12 damage."
+  },
+  "vulture-circle": {
+   "n": "Vulture Circle",
+   "a": "🦅",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 6 damage. If the enemy is below half HP, deal 12 more."
+  },
+  "honey-badger": {
+   "n": "Honey Badger",
+   "a": "🦡",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 9 damage. Exposed 1."
+  },
+  "cheetah-sprint": {
+   "n": "Cheetah Sprint",
+   "a": "🐆",
+   "c": 1,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 14 damage. Pounce: deal 9 more."
+  },
+  "elephant-stomp": {
+   "n": "Elephant Stomp",
+   "a": "🐘",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "savannah",
+   "d": "Deal 15 damage to ALL enemies."
+  },
+  "rhino-charge": {
+   "n": "Rhino Charge",
+   "a": "🦏",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Gain 12 Block. Deal 15 damage."
+  },
+  "giraffe-watch": {
+   "n": "Giraffe Watch",
+   "a": "🦒",
+   "c": 1,
+   "t": "pwr",
+   "r": "uncommon",
+   "b": "savannah",
+   "d": "At the start of each turn, gain 5 Block."
+  },
+  "hyena-cackle": {
+   "n": "Hyena Cackle",
+   "a": "🐺",
+   "c": 1,
+   "t": "skl",
+   "r": "uncommon",
+   "b": "savannah",
+   "pack": 1,
+   "d": "ALL enemies Shaken 2. Pack: also Exposed 1."
+  },
+  "oxpecker-pals": {
+   "n": "Oxpecker Pals",
+   "a": "🐦",
+   "c": 1,
+   "t": "skl",
+   "r": "uncommon",
+   "b": "savannah",
+   "d": "Heal 6 HP. Gain 8 Block."
+  },
+  "lion-pride": {
+   "n": "Lion Pride",
+   "a": "🦁",
+   "c": 2,
+   "t": "pwr",
+   "r": "rare",
+   "b": "savannah",
+   "d": "Gain Ferocity 4."
+  },
+  "great-migration": {
+   "n": "Great Migration",
+   "a": "🐃",
+   "c": 3,
+   "t": "atk",
+   "r": "rare",
+   "b": "savannah",
+   "d": "Deal 9 damage to a random enemy 4 times."
+  },
+  "hippo-rage": {
+   "n": "Hippo Rage",
+   "a": "🦛",
+   "c": 2,
+   "t": "atk",
+   "r": "rare",
+   "b": "savannah",
+   "tg": 1,
+   "d": "Deal 33 damage. Lose 4 HP."
+  },
+  "ocelot-swipe": {
+   "n": "Ocelot Swipe",
+   "a": "🐆",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "rainforest",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 12 damage."
+  },
+  "dart-frog-double": {
+   "n": "Dart Frog Hop",
+   "a": "🐸",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 6 damage twice."
+  },
+  "harpy-dive": {
+   "n": "Harpy Eagle Dive",
+   "a": "🦅",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 10 damage. Chill 1."
+  },
+  "armadillo-curl": {
+   "n": "Armadillo Curl",
+   "a": "🛡️",
+   "c": 1,
+   "t": "skl",
+   "r": "starter",
+   "b": "rainforest",
+   "d": "Gain 10 Block."
+  },
+  "jaguar-ambush": {
+   "n": "Jaguar Ambush",
+   "a": "🐆",
+   "c": 2,
+   "t": "atk",
+   "r": "starter",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 18 damage. Exposed 2."
+  },
+  "toucan-forage": {
+   "n": "Toucan Forage",
+   "a": "🐦",
+   "c": 0,
+   "t": "skl",
+   "r": "starter",
+   "b": "rainforest",
+   "d": "Draw 1 card."
+  },
+  "sloth-hang": {
+   "n": "Sloth Hang",
+   "a": "🦥",
+   "c": 1,
+   "t": "skl",
+   "r": "signature",
+   "b": "rainforest",
+   "d": "Gain 12 Block. Next turn, gain 8 Block."
+  },
+  "orca-bite": {
+   "n": "Orca Bite",
+   "a": "🐋",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "marine",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 15 damage."
+  },
+  "barracuda-dart": {
+   "n": "Barracuda Dart",
+   "a": "🐟",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 8 damage twice."
+  },
+  "frigatebird-dive": {
+   "n": "Frigatebird Dive",
+   "a": "🐦",
+   "c": 1,
+   "t": "atk",
+   "r": "starter",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 12 damage. Chill 1."
+  },
+  "sea-turtle-shell": {
+   "n": "Sea Turtle Shell",
+   "a": "🐢",
+   "c": 1,
+   "t": "skl",
+   "r": "starter",
+   "b": "marine",
+   "d": "Gain 12 Block."
+  },
+  "tiger-shark-ambush": {
+   "n": "Tiger Shark Ambush",
+   "a": "🦈",
+   "c": 2,
+   "t": "atk",
+   "r": "starter",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 22 damage. Exposed 2."
+  },
+  "puffin-fishing": {
+   "n": "Puffin Fishing",
+   "a": "🐧",
+   "c": 0,
+   "t": "skl",
+   "r": "starter",
+   "b": "marine",
+   "d": "Draw 1 card."
+  },
+  "octopus-ink": {
+   "n": "Octopus Ink",
+   "a": "🐙",
+   "c": 1,
+   "t": "skl",
+   "r": "signature",
+   "b": "marine",
+   "d": "Gain 13 Block. ALL enemies Shaken 1."
+  },
+  "swordfish-lunge": {
+   "n": "Swordfish Lunge",
+   "a": "🗡️",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 19 damage."
+  },
+  "moray-snap": {
+   "n": "Moray Eel Snap",
+   "a": "🐍",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 10 damage. Exposed 2."
+  },
+  "sardine-school": {
+   "n": "Sardine School",
+   "a": "🐟",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "marine",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 6 damage 3 times. Pack: 4 times."
+  },
+  "mantis-shrimp": {
+   "n": "Mantis Shrimp Punch",
+   "a": "🦐",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 5 damage 4 times."
+  },
+  "clownfish-anemone": {
+   "n": "Clownfish Anemone",
+   "a": "🐠",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "b": "marine",
+   "d": "Gain 12 Block. Thorns 3 this turn."
+  },
+  "seahorse-drift": {
+   "n": "Seahorse Drift",
+   "a": "🐴",
+   "c": 0,
+   "t": "skl",
+   "r": "common",
+   "b": "marine",
+   "d": "Gain 6 Block. Draw 1 card."
+  },
+  "pelican-scoop": {
+   "n": "Pelican Scoop",
+   "a": "🦤",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "b": "marine",
+   "d": "Gain 14 Block. Heal 4 HP."
+  },
+  "beluga-chorus": {
+   "n": "Beluga Chorus",
+   "a": "🐳",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "b": "marine",
+   "d": "ALL enemies Shaken 2. Draw 1 card."
+  },
+  "hammerhead-slam": {
+   "n": "Hammerhead Slam",
+   "a": "🦈",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 30 damage. Shaken 2."
+  },
+  "sea-lion-rush": {
+   "n": "Sea Lion Rush",
+   "a": "🦭",
+   "c": 1,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 19 damage. Pounce: deal 12 more."
+  },
+  "manatee-graze": {
+   "n": "Manatee Graze",
+   "a": "🌊",
+   "c": 1,
+   "t": "skl",
+   "r": "uncommon",
+   "b": "marine",
+   "d": "Heal 10 HP. Draw 2 cards."
+  },
+  "jellyfish-bloom": {
+   "n": "Jellyfish Bloom",
+   "a": "🪼",
+   "c": 1,
+   "t": "pwr",
+   "r": "uncommon",
+   "b": "marine",
+   "d": "At the start of each turn, deal 5 damage to ALL enemies."
+  },
+  "humpback-song": {
+   "n": "Humpback Breach",
+   "a": "🐋",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "marine",
+   "pack": 1,
+   "d": "Deal 15 damage to ALL enemies. Pack: deal 7 more."
+  },
+  "walrus-wall": {
+   "n": "Walrus Wall",
+   "a": "🦭",
+   "c": 1,
+   "t": "skl",
+   "r": "uncommon",
+   "b": "marine",
+   "d": "Gain 17 Block. Next turn, gain 12 Block."
+  },
+  "manta-glide": {
+   "n": "Manta Ray Glide",
+   "a": "🌀",
+   "c": 2,
+   "t": "pwr",
+   "r": "rare",
+   "b": "marine",
+   "d": "Gain Ferocity 7."
+  },
+  "sperm-whale-dive": {
+   "n": "Sperm Whale Dive",
+   "a": "🐳",
+   "c": 3,
+   "t": "atk",
+   "r": "rare",
+   "b": "marine",
+   "tg": 1,
+   "d": "Deal 40 damage. Pounce: deal 20 more."
+  },
+  "parrotfish-reef": {
+   "n": "Parrotfish Reef",
+   "a": "🪸",
+   "c": 1,
+   "t": "skl",
+   "r": "rare",
+   "b": "marine",
+   "ex": 1,
+   "d": "Heal 18 HP. Gain 30 Block. Release."
+  },
+  "capybara-calm": {
+   "n": "Capybara Calm",
+   "a": "🐹",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "b": "rainforest",
+   "d": "Gain 12 Block. Heal 3 HP."
+  },
+  "howler-call": {
+   "n": "Howler Call",
+   "a": "🐒",
+   "c": 1,
+   "t": "skl",
+   "r": "common",
+   "b": "rainforest",
+   "d": "ALL enemies Shaken 2. Draw 1 card."
+  },
+  "tapir-charge": {
+   "n": "Tapir Charge",
+   "a": "🐗",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 16 damage."
+  },
+  "poison-frog": {
+   "n": "Poison Frog",
+   "a": "🐸",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 8 damage. Exposed 2."
+  },
+  "leafcutter-swarm": {
+   "n": "Leafcutter Swarm",
+   "a": "🐜",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "rainforest",
+   "tg": 1,
+   "pack": 1,
+   "d": "Deal 5 damage 3 times. Pack: 4 times."
+  },
+  "macaw-flock": {
+   "n": "Macaw Flock",
+   "a": "🦜",
+   "c": 0,
+   "t": "skl",
+   "r": "common",
+   "b": "rainforest",
+   "d": "Gain 5 Block. Draw 1 card."
+  },
+  "piranha-frenzy": {
+   "n": "Piranha Frenzy",
+   "a": "🐟",
+   "c": 1,
+   "t": "atk",
+   "r": "common",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 4 damage 4 times."
+  },
+  "anaconda-squeeze": {
+   "n": "Anaconda Squeeze",
+   "a": "🐍",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 24 damage. Shaken 2."
+  },
+  "caiman-snap": {
+   "n": "Caiman Snap",
+   "a": "🐊",
+   "c": 1,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "rainforest",
+   "tg": 1,
+   "d": "Deal 16 damage. Pounce: deal 10 more."
+  },
+  "river-dolphin": {
+   "n": "River Dolphin",
+   "a": "🐬",
+   "c": 1,
+   "t": "skl",
+   "r": "uncommon",
+   "b": "rainforest",
+   "d": "Heal 8 HP. Draw 2 cards."
+  },
+  "morpho-swarm": {
+   "n": "Morpho Swarm",
+   "a": "🦋",
+   "c": 1,
+   "t": "pwr",
+   "r": "uncommon",
+   "b": "rainforest",
+   "d": "At the start of each turn, Chill ALL enemies 1."
+  },
+  "coati-troop": {
+   "n": "Coati Troop",
+   "a": "🦝",
+   "c": 2,
+   "t": "atk",
+   "r": "uncommon",
+   "b": "rainforest",
+   "pack": 1,
+   "d": "Deal 12 damage to ALL enemies. Pack: deal 6 more."
+  },
+  "tamandua-dig": {
+   "n": "Tamandua Dig",
+   "a": "🐜",
+   "c": 1,
+   "t": "skl",
+   "r": "uncommon",
+   "b": "rainforest",
+   "d": "Gain 14 Block. Next turn, gain 10 Block."
+  },
+  "giant-otter": {
+   "n": "Giant Otter Family",
+   "a": "🦦",
+   "c": 2,
+   "t": "pwr",
+   "r": "rare",
+   "b": "rainforest",
+   "d": "Gain Ferocity 6."
+  },
+  "electric-eel": {
+   "n": "Electric Eel",
+   "a": "⚡",
+   "c": 3,
+   "t": "atk",
+   "r": "rare",
+   "b": "rainforest",
+   "d": "Deal 14 damage to ALL enemies twice."
+  },
+  "kinkajou-feast": {
+   "n": "Kinkajou Feast",
+   "a": "🌺",
+   "c": 1,
+   "t": "skl",
+   "r": "rare",
+   "b": "rainforest",
+   "ex": 1,
+   "d": "Heal 15 HP. Gain 20 Block. Release."
+  },
+  "smog": {
+   "n": "Smog",
+   "a": "🌫️",
+   "c": null,
+   "t": "cur",
+   "r": "status",
+   "d": "Unplayable. Each Smog in your hand makes the Baron hit 3 harder."
+  }
+ },
+ "UP": {
+  "husky-bite": {
+   "d": "Deal 9 damage."
+  },
+  "ermine-flurry": {
+   "d": "Deal 4 damage twice."
+  },
+  "goshawk-dive": {
+   "d": "Deal 7 damage. Chill 2."
+  },
+  "lemming-burrow": {
+   "d": "Gain 8 Block."
+  },
+  "marten-ambush": {
+   "d": "Deal 12 damage. Exposed 2."
+  },
+  "jay-cache": {
+   "d": "Draw 2 cards."
+  },
+  "beaver-dam": {
+   "d": "Gain 9 Block. Next turn, gain 5 Block."
+  },
+  "wolf-bite": {
+   "d": "Deal 7 damage. Pack: deal 4 more."
+  },
+  "fox-trail": {
+   "d": "Deal 6 damage. Pack: draw 1 card."
+  },
+  "muskox-circle": {
+   "d": "Gain 8 Block. Pack: gain 5 more Block."
+  },
+  "elk-stampede": {
+   "d": "Deal 8 damage to ALL enemies. Pack: deal 4 more."
+  },
+  "hare-dash": {
+   "d": "Gain 5 Block. Draw 1 card."
+  },
+  "ravens-trick": {
+   "d": "Chill 2. Draw 2 cards."
+  },
+  "porcupine-quills": {
+   "d": "Gain 8 Block. Thorns 4 this turn."
+  },
+  "lynx-pounce": {
+   "d": "Deal 9 damage. Pounce: deal 6 more."
+  },
+  "moose-charge": {
+   "d": "Deal 18 damage. Exposed 2."
+  },
+  "silent-owl": {
+   "d": "Deal 10 damage. Ignores Block."
+  },
+  "wolverine-fury": {
+   "d": "Deal 5 damage twice. Below half HP: three times."
+  },
+  "howl-at-the-moon": {
+   "c": 0
+  },
+  "grizzly-maul": {
+   "d": "Deal 30 damage. Chill 2."
+  },
+  "hibernate": {
+   "d": "Heal 14 HP. Gain 16 Block. End your turn. Release."
+  },
+  "caribou-migration": {
+   "c": 1
+  },
+  "wood-bison": {
+   "d": "Gain 14 Block. Pack: gain 6 more Block."
+  },
+  "loon-call": {
+   "d": "Chill ALL enemies 2. Draw 1 card."
+  },
+  "red-squirrel": {
+   "d": "Gain 6 Block. Next turn, gain 1 Energy."
+  },
+  "otter-slide": {
+   "d": "Deal 8 damage. Draw 1 card."
+  },
+  "jackal-bite": {
+   "d": "Deal 13 damage."
+  },
+  "orca-bite": {
+   "d": "Deal 21 damage."
+  },
+  "barracuda-dart": {
+   "d": "Deal 11 damage twice."
+  },
+  "frigatebird-dive": {
+   "d": "Deal 17 damage. Chill 2."
+  },
+  "sea-turtle-shell": {
+   "d": "Gain 18 Block."
+  },
+  "tiger-shark-ambush": {
+   "d": "Deal 30 damage. Exposed 2."
+  },
+  "puffin-fishing": {
+   "d": "Draw 2 cards."
+  },
+  "octopus-ink": {
+   "d": "Gain 18 Block. ALL enemies Shaken 2."
+  },
+  "swordfish-lunge": {
+   "d": "Deal 26 damage."
+  },
+  "moray-snap": {
+   "d": "Deal 15 damage. Exposed 3."
+  },
+  "sardine-school": {
+   "d": "Deal 8 damage 3 times. Pack: 4 times."
+  },
+  "mantis-shrimp": {
+   "d": "Deal 7 damage 4 times."
+  },
+  "clownfish-anemone": {
+   "d": "Gain 16 Block. Thorns 5 this turn."
+  },
+  "seahorse-drift": {
+   "d": "Gain 10 Block. Draw 1 card."
+  },
+  "pelican-scoop": {
+   "d": "Gain 19 Block. Heal 6 HP."
+  },
+  "beluga-chorus": {
+   "c": 0
+  },
+  "hammerhead-slam": {
+   "d": "Deal 40 damage. Shaken 3."
+  },
+  "sea-lion-rush": {
+   "d": "Deal 26 damage. Pounce: deal 16 more."
+  },
+  "manatee-graze": {
+   "d": "Heal 15 HP. Draw 2 cards."
+  },
+  "jellyfish-bloom": {
+   "d": "At the start of each turn, deal 8 damage to ALL enemies."
+  },
+  "humpback-song": {
+   "d": "Deal 20 damage to ALL enemies. Pack: deal 10 more."
+  },
+  "walrus-wall": {
+   "d": "Gain 22 Block. Next turn, gain 16 Block."
+  },
+  "manta-glide": {
+   "d": "Gain Ferocity 10."
+  },
+  "sperm-whale-dive": {
+   "c": 2
+  },
+  "parrotfish-reef": {
+   "d": "Heal 24 HP. Gain 38 Block. Release."
+  },
+  "ocelot-swipe": {
+   "d": "Deal 17 damage."
+  },
+  "dart-frog-double": {
+   "d": "Deal 9 damage twice."
+  },
+  "harpy-dive": {
+   "d": "Deal 14 damage. Chill 2."
+  },
+  "armadillo-curl": {
+   "d": "Gain 15 Block."
+  },
+  "jaguar-ambush": {
+   "d": "Deal 24 damage. Exposed 2."
+  },
+  "toucan-forage": {
+   "d": "Draw 2 cards."
+  },
+  "sloth-hang": {
+   "d": "Gain 16 Block. Next turn, gain 12 Block."
+  },
+  "capybara-calm": {
+   "d": "Gain 16 Block. Heal 5 HP."
+  },
+  "howler-call": {
+   "c": 0
+  },
+  "tapir-charge": {
+   "d": "Deal 22 damage."
+  },
+  "poison-frog": {
+   "d": "Deal 12 damage. Exposed 3."
+  },
+  "leafcutter-swarm": {
+   "d": "Deal 7 damage 3 times. Pack: 4 times."
+  },
+  "macaw-flock": {
+   "d": "Gain 9 Block. Draw 1 card."
+  },
+  "piranha-frenzy": {
+   "d": "Deal 6 damage 4 times."
+  },
+  "anaconda-squeeze": {
+   "d": "Deal 32 damage. Shaken 3."
+  },
+  "caiman-snap": {
+   "d": "Deal 22 damage. Pounce: deal 14 more."
+  },
+  "river-dolphin": {
+   "d": "Heal 12 HP. Draw 2 cards."
+  },
+  "morpho-swarm": {
+   "c": 0
+  },
+  "coati-troop": {
+   "d": "Deal 16 damage to ALL enemies. Pack: deal 8 more."
+  },
+  "tamandua-dig": {
+   "d": "Gain 18 Block. Next turn, gain 14 Block."
+  },
+  "giant-otter": {
+   "d": "Gain Ferocity 8."
+  },
+  "electric-eel": {
+   "d": "Deal 18 damage to ALL enemies twice."
+  },
+  "kinkajou-feast": {
+   "d": "Heal 20 HP. Gain 26 Block. Release."
+  },
+  "mongoose-strike": {
+   "d": "Deal 7 damage twice."
+  },
+  "secretary-kick": {
+   "d": "Deal 11 damage. Shaken 2."
+  },
+  "tortoise-shell": {
+   "d": "Gain 12 Block."
+  },
+  "leopard-ambush": {
+   "d": "Deal 18 damage. Exposed 2."
+  },
+  "weaver-nest": {
+   "d": "Draw 2 cards."
+  },
+  "aardvark-dig": {
+   "d": "Gain 12 Block. Next turn, gain 9 Block."
+  },
+  "zebra-dazzle": {
+   "d": "Gain 11 Block. Shaken 2."
+  },
+  "meerkat-lookout": {
+   "d": "Gain 6 Block. Draw 1 card."
+  },
+  "wild-dog-pack": {
+   "d": "Deal 9 damage. Pack: deal it twice."
+  },
+  "impala-leap": {
+   "d": "Gain 15 Block. Pounce: draw 1 card."
+  },
+  "warthog-charge": {
+   "d": "Deal 17 damage."
+  },
+  "vulture-circle": {
+   "d": "Deal 9 damage. If the enemy is below half HP, deal 15 more."
+  },
+  "honey-badger": {
+   "d": "Deal 12 damage. Exposed 2."
+  },
+  "cheetah-sprint": {
+   "d": "Deal 18 damage. Pounce: deal 12 more."
+  },
+  "elephant-stomp": {
+   "d": "Deal 21 damage to ALL enemies."
+  },
+  "rhino-charge": {
+   "d": "Gain 17 Block. Deal 20 damage."
+  },
+  "giraffe-watch": {
+   "c": 0
+  },
+  "hyena-cackle": {
+   "d": "ALL enemies Shaken 2 and Exposed 1. Pack: Exposed 2 instead."
+  },
+  "oxpecker-pals": {
+   "d": "Heal 9 HP. Gain 12 Block."
+  },
+  "lion-pride": {
+   "d": "Gain Ferocity 6."
+  },
+  "great-migration": {
+   "d": "Deal 9 damage to a random enemy 6 times."
+  },
+  "hippo-rage": {
+   "d": "Deal 42 damage. Lose 4 HP."
+  }
+ },
+ "CHARMS": {
+  "bandana": {
+   "n": "Scout's Bandana",
+   "a": "🧣",
+   "d": "After each fight, heal 5 HP.",
+   "start": 1
+  },
+  "birch": {
+   "n": "Birch Bark",
+   "a": "🪵",
+   "d": "Start each fight with 8 Block."
+  },
+  "acorn": {
+   "n": "Lucky Acorn",
+   "a": "🌰",
+   "d": "Gain 1 extra Energy on your first turn of each fight."
+  },
+  "snowshoe": {
+   "n": "Old Snowshoe",
+   "a": "🥾",
+   "d": "Draw 2 extra cards on your first turn of each fight."
+  },
+  "pinecone": {
+   "n": "Pine Cone",
+   "a": "🌲",
+   "d": "Start each fight with Ferocity 1."
+  },
+  "feather": {
+   "n": "Owl Feather",
+   "a": "🪶",
+   "d": "At the start of each fight, all enemies are Exposed 1."
+  },
+  "tooth": {
+   "n": "Wolf Tooth",
+   "a": "🦷",
+   "d": "Your Pack cards deal 1 more damage."
+  },
+  "moss": {
+   "n": "Reindeer Moss",
+   "a": "🌿",
+   "d": "At the start of each turn, gain 2 Block."
+  },
+  "honey": {
+   "n": "Wild Honeycomb",
+   "a": "🍯",
+   "d": "Picked up: +10 Max HP."
+  },
+  "salmon": {
+   "n": "Dried Salmon",
+   "a": "🐟",
+   "d": "Campfires heal 10 more HP."
+  },
+  "amber": {
+   "n": "Amber Bead",
+   "a": "🔶",
+   "d": "After a fight, choose from 4 animals instead of 3."
+  },
+  "antler": {
+   "n": "Shed Antler",
+   "a": "🦌",
+   "d": "Your first attack in each fight deals 6 more damage."
+  },
+  "claw": {
+   "n": "Grizzly Claw",
+   "a": "🐾",
+   "d": "Your attacks deal 3 more damage to Exposed enemies."
+  },
+  "spring": {
+   "n": "Hot Spring Stone",
+   "a": "♨️",
+   "d": "At the start of each turn, heal 1 HP."
+  },
+  "cloudberry": {
+   "n": "Cloudberries",
+   "a": "🍓",
+   "d": "Campfires also give +3 Max HP."
+  },
+  "compass": {
+   "n": "North Star Compass",
+   "a": "🧭",
+   "d": "Once per run, when you would be knocked out, survive with 20 HP instead."
+  }
+ },
+ "STARTER": [
+  "husky-bite",
+  "husky-bite",
+  "ermine-flurry",
+  "goshawk-dive",
+  "lemming-burrow",
+  "lemming-burrow",
+  "lemming-burrow",
+  "lemming-burrow",
+  "marten-ambush",
+  "jay-cache",
+  "beaver-dam"
+ ],
+ "STARTER2": [
+  "jackal-bite",
+  "jackal-bite",
+  "mongoose-strike",
+  "secretary-kick",
+  "tortoise-shell",
+  "tortoise-shell",
+  "tortoise-shell",
+  "tortoise-shell",
+  "leopard-ambush",
+  "weaver-nest",
+  "aardvark-dig"
+ ],
+ "STARTER3": [
+  "ocelot-swipe",
+  "ocelot-swipe",
+  "dart-frog-double",
+  "harpy-dive",
+  "armadillo-curl",
+  "armadillo-curl",
+  "armadillo-curl",
+  "armadillo-curl",
+  "jaguar-ambush",
+  "toucan-forage",
+  "sloth-hang"
+ ],
+ "STARTER4": [
+  "orca-bite",
+  "orca-bite",
+  "barracuda-dart",
+  "frigatebird-dive",
+  "sea-turtle-shell",
+  "sea-turtle-shell",
+  "sea-turtle-shell",
+  "sea-turtle-shell",
+  "tiger-shark-ambush",
+  "puffin-fishing",
+  "octopus-ink"
+ ],
+ "FOES": {
+  "saw": {
+   "n": "Chainsaw Bot",
+   "a": "🤖",
+   "hp": 34,
+   "moves": [
+    {
+     "nm": "Buzz",
+     "atk": 4,
+     "x": 2
+    },
+    {
+     "nm": "Sawdust",
+     "shk": 1,
+     "atk": 3
+    },
+    {
+     "nm": "Buzz",
+     "atk": 4,
+     "x": 2
+    }
+   ]
+  },
+  "raccoon": {
+   "n": "Raccoon Foreman",
+   "a": "🦝",
+   "hp": 30,
+   "moves": [
+    {
+     "nm": "Stop Sign",
+     "ally": 8
+    },
+    {
+     "nm": "Hard Hat Bonk",
+     "atk": 6
+    }
+   ]
+  },
+  "dozer": {
+   "n": "Bulldozer",
+   "a": "🚜",
+   "hp": 60,
+   "moves": [
+    {
+     "nm": "Rev Up",
+     "str": 2
+    },
+    {
+     "nm": "Plow",
+     "atk": 14
+    },
+    {
+     "nm": "Plow",
+     "atk": 14
+    }
+   ]
+  },
+  "truck": {
+   "n": "Timber Truck",
+   "a": "🚛",
+   "hp": 70,
+   "elite": 1,
+   "moves": [
+    {
+     "nm": "Rumble",
+     "atk": 5
+    },
+    {
+     "nm": "Load Logs",
+     "atk": 6,
+     "blk": 6
+    },
+    {
+     "nm": "Log Drop",
+     "atk": 20
+    }
+   ]
+  },
+  "drone": {
+   "n": "Snare Drone",
+   "a": "🚁",
+   "hp": 26,
+   "moves": [
+    {
+     "nm": "Drop Snare",
+     "atk": 5,
+     "shk": 1
+    },
+    {
+     "nm": "Hover",
+     "blk": 8
+    },
+    {
+     "nm": "Dive Bomb",
+     "atk": 9
+    }
+   ]
+  },
+  "fatcat": {
+   "n": "Fat Cat Developer",
+   "a": "😼",
+   "hp": 32,
+   "moves": [
+    {
+     "nm": "Hostile Takeover",
+     "allyStr": 2
+    },
+    {
+     "nm": "Briefcase Bash",
+     "atk": 7
+    },
+    {
+     "nm": "Bribe the Crew",
+     "allBlk": 6
+    }
+   ]
+  },
+  "pipe": {
+   "n": "Pipeline Crawler",
+   "a": "🐍",
+   "hp": 42,
+   "moves": [
+    {
+     "nm": "Oil Leak",
+     "shk": 2,
+     "atk": 4
+    },
+    {
+     "nm": "Coil",
+     "blk": 10
+    },
+    {
+     "nm": "Crush",
+     "atk": 12
+    }
+   ]
+  },
+  "drill": {
+   "n": "Drill Rig",
+   "a": "🏗️",
+   "hp": 56,
+   "moves": [
+    {
+     "nm": "Pressure Up",
+     "str": 3
+    },
+    {
+     "nm": "Drill",
+     "atk": 4,
+     "x": 3
+    },
+    {
+     "nm": "Bore Down",
+     "atk": 15
+    }
+   ]
+  },
+  "harvester": {
+   "n": "Clear-Cut Harvester",
+   "a": "🪚",
+   "hp": 75,
+   "elite": 1,
+   "moves": [
+    {
+     "nm": "Strip Bark",
+     "atk": 6,
+     "exp": 2
+    },
+    {
+     "nm": "Fell",
+     "atk": 18
+    },
+    {
+     "nm": "Stack Logs",
+     "blk": 14,
+     "str": 2
+    }
+   ]
+  },
+  "poacher": {
+   "n": "Poacher Bot",
+   "a": "🎯",
+   "hp": 38,
+   "moves": [
+    {
+     "nm": "Net Launcher",
+     "atk": 5,
+     "shk": 1
+    },
+    {
+     "nm": "Bear Trap",
+     "atk": 9
+    },
+    {
+     "nm": "Camouflage",
+     "blk": 9
+    }
+   ]
+  },
+  "sprayer": {
+   "n": "Herbicide Sprayer",
+   "a": "🧪",
+   "hp": 44,
+   "moves": [
+    {
+     "nm": "Weed Killer",
+     "atk": 3,
+     "x": 2,
+     "exp": 1
+    },
+    {
+     "nm": "Tank Up",
+     "blk": 8,
+     "str": 1
+    },
+    {
+     "nm": "Toxic Mist",
+     "atk": 8
+    }
+   ]
+  },
+  "tycoon": {
+   "n": "Timber Tycoon",
+   "a": "🎩",
+   "hp": 100,
+   "boss": 1,
+   "moves": [
+    {
+     "nm": "Hostile Takeover",
+     "atk": 7,
+     "x": 2
+    },
+    {
+     "nm": "Board Meeting",
+     "blk": 14,
+     "str": 2
+    },
+    {
+     "nm": "Clear-Cut",
+     "atk": 18
+    },
+    {
+     "nm": "Bribe Officials",
+     "blk": 10,
+     "shk": 2
+    }
+   ]
+  },
+  "fencer": {
+   "n": "Fence Driver",
+   "a": "🚧",
+   "hp": 51,
+   "moves": [
+    {
+     "nm": "Post Pound",
+     "atk": 10
+    },
+    {
+     "nm": "Barbed Wire",
+     "blk": 9,
+     "shk": 1
+    },
+    {
+     "nm": "Post Pound",
+     "atk": 10
+    }
+   ]
+  },
+  "jeep": {
+   "n": "Trophy Hunter Jeep",
+   "a": "🚙",
+   "hp": 60,
+   "moves": [
+    {
+     "nm": "Spotlight",
+     "atk": 6,
+     "exp": 2
+    },
+    {
+     "nm": "Rifle Rack",
+     "atk": 7,
+     "x": 2
+    },
+    {
+     "nm": "Floor It",
+     "blk": 12
+    }
+   ]
+  },
+  "pump": {
+   "n": "Water Thief",
+   "a": "🚰",
+   "hp": 66,
+   "moves": [
+    {
+     "nm": "Drain",
+     "atk": 8,
+     "str": 1
+    },
+    {
+     "nm": "Pump Up",
+     "blk": 18
+    },
+    {
+     "nm": "Pressure Spray",
+     "atk": 15
+    }
+   ]
+  },
+  "duster": {
+   "n": "Crop Duster",
+   "a": "🛩️",
+   "hp": 42,
+   "moves": [
+    {
+     "nm": "Pesticide",
+     "atk": 4,
+     "x": 3
+    },
+    {
+     "nm": "Loop",
+     "blk": 9
+    },
+    {
+     "nm": "Dive Bomb",
+     "atk": 14
+    }
+   ]
+  },
+  "lawyer": {
+   "n": "Land Grab Lawyer",
+   "a": "💼",
+   "hp": 48,
+   "moves": [
+    {
+     "nm": "Eviction Notice",
+     "atk": 6,
+     "shk": 2
+    },
+    {
+     "nm": "Fine Print",
+     "allyStr": 2
+    },
+    {
+     "nm": "Gavel",
+     "atk": 13
+    }
+   ]
+  },
+  "combine": {
+   "n": "Mega Combine",
+   "a": "🌾",
+   "hp": 122,
+   "elite": 1,
+   "moves": [
+    {
+     "nm": "Thresh",
+     "atk": 8,
+     "x": 2
+    },
+    {
+     "nm": "Harvest",
+     "blk": 21,
+     "str": 2
+    },
+    {
+     "nm": "Reap",
+     "atk": 28
+    }
+   ]
+  },
+  "titan": {
+   "n": "Thirst Titan",
+   "a": "🏭",
+   "hp": 165,
+   "boss": 1,
+   "moves": [
+    {
+     "nm": "Siphon",
+     "atk": 14,
+     "blk": 9
+    },
+    {
+     "nm": "Geyser",
+     "atk": 7,
+     "x": 3
+    },
+    {
+     "nm": "Drought",
+     "shk": 2,
+     "blk": 9
+    },
+    {
+     "nm": "Pressure Up",
+     "str": 2,
+     "blk": 15
+    }
+   ]
+  },
+  "torch": {
+   "n": "Slash-and-Burn Bot",
+   "a": "🔥",
+   "hp": 70,
+   "moves": [
+    {
+     "nm": "Flamethrower",
+     "atk": 6,
+     "x": 3
+    },
+    {
+     "nm": "Scorch",
+     "atk": 12
+    },
+    {
+     "nm": "Smoke Screen",
+     "blk": 14,
+     "shk": 1
+    }
+   ]
+  },
+  "smuggler": {
+   "n": "Mahogany Smuggler",
+   "a": "🚛",
+   "hp": 80,
+   "moves": [
+    {
+     "nm": "Log Swing",
+     "atk": 18
+    },
+    {
+     "nm": "Hide the Evidence",
+     "blk": 20
+    },
+    {
+     "nm": "Ram",
+     "atk": 12,
+     "shk": 1
+    }
+   ]
+  },
+  "dredge": {
+   "n": "Gold Dredge",
+   "a": "⛏️",
+   "hp": 84,
+   "moves": [
+    {
+     "nm": "Mercury Spill",
+     "atk": 8,
+     "exp": 2
+    },
+    {
+     "nm": "Dredge",
+     "atk": 14,
+     "str": 1
+    },
+    {
+     "nm": "Silt Wall",
+     "blk": 18
+    }
+   ]
+  },
+  "palm": {
+   "n": "Palm Oil Planter",
+   "a": "🌴",
+   "hp": 60,
+   "moves": [
+    {
+     "nm": "Seed Barrage",
+     "atk": 4,
+     "x": 4
+    },
+    {
+     "nm": "Monoculture",
+     "allyStr": 2,
+     "allBlk": 8
+    },
+    {
+     "nm": "Uproot",
+     "atk": 14
+    }
+   ]
+  },
+  "rancher": {
+   "n": "Cattle Baron Bot",
+   "a": "🐂",
+   "hp": 90,
+   "moves": [
+    {
+     "nm": "Stampede",
+     "atk": 22
+    },
+    {
+     "nm": "Lasso",
+     "atk": 8,
+     "shk": 2
+    },
+    {
+     "nm": "Brand",
+     "blk": 16,
+     "str": 2
+    }
+   ]
+  },
+  "trawler": {
+   "n": "Bottom Trawler",
+   "a": "🚢",
+   "hp": 96,
+   "moves": [
+    {
+     "nm": "Drag Net",
+     "atk": 7,
+     "x": 3
+    },
+    {
+     "nm": "Scrape the Seabed",
+     "atk": 16,
+     "exp": 1
+    },
+    {
+     "nm": "Haul In",
+     "blk": 20
+    }
+   ]
+  },
+  "whaler": {
+   "n": "Harpoon Whaler",
+   "a": "🎯",
+   "hp": 104,
+   "moves": [
+    {
+     "nm": "Harpoon",
+     "atk": 22
+    },
+    {
+     "nm": "Reel In",
+     "atk": 10,
+     "shk": 2
+    },
+    {
+     "nm": "Armor Plating",
+     "blk": 20,
+     "str": 2
+    }
+   ]
+  },
+  "slick": {
+   "n": "Oil Slick Bot",
+   "a": "🛢️",
+   "hp": 84,
+   "moves": [
+    {
+     "nm": "Crude Splash",
+     "atk": 11,
+     "exp": 2
+    },
+    {
+     "nm": "Ooze",
+     "atk": 4,
+     "x": 4
+    },
+    {
+     "nm": "Slick Shield",
+     "blk": 22
+    }
+   ]
+  },
+  "barge": {
+   "n": "Plastic Barge",
+   "a": "🛳️",
+   "hp": 76,
+   "moves": [
+    {
+     "nm": "Six-Pack Snare",
+     "atk": 10,
+     "shk": 2
+    },
+    {
+     "nm": "Dump Trash",
+     "allyStr": 2,
+     "allBlk": 10
+    },
+    {
+     "nm": "Bottle Barrage",
+     "atk": 5,
+     "x": 4
+    }
+   ]
+  },
+  "finner": {
+   "n": "Fin Hunter",
+   "a": "🔪",
+   "hp": 88,
+   "moves": [
+    {
+     "nm": "Fin Slicer",
+     "atk": 20
+    },
+    {
+     "nm": "Chum the Water",
+     "atk": 8,
+     "exp": 2
+    },
+    {
+     "nm": "Speedboat",
+     "blk": 18,
+     "str": 1
+    }
+   ]
+  },
+  "rig": {
+   "n": "Deep Sea Oil Rig",
+   "a": "🏗️",
+   "hp": 190,
+   "elite": 1,
+   "moves": [
+    {
+     "nm": "Gusher",
+     "atk": 10,
+     "x": 3
+    },
+    {
+     "nm": "Drill Deeper",
+     "blk": 34,
+     "str": 2
+    },
+    {
+     "nm": "Blowout",
+     "atk": 36
+    }
+   ]
+  },
+  "kraken": {
+   "n": "Petro Kraken",
+   "a": "🐙",
+   "hp": 300,
+   "boss": 1,
+   "moves": [
+    {
+     "nm": "Crude Lash",
+     "atk": 30
+    },
+    {
+     "nm": "Tentacle Sweep",
+     "atk": 11,
+     "x": 3
+    },
+    {
+     "nm": "Shareholder Shield",
+     "blk": 30,
+     "str": 3
+    },
+    {
+     "nm": "Ink Spill",
+     "shk": 2,
+     "blk": 15
+    }
+   ]
+  },
+  "damcrawler": {
+   "n": "Dam Crawler",
+   "a": "🧱",
+   "hp": 135,
+   "elite": 1,
+   "moves": [
+    {
+     "nm": "Floodgate",
+     "atk": 9,
+     "x": 3
+    },
+    {
+     "nm": "Reservoir",
+     "blk": 28,
+     "str": 2
+    },
+    {
+     "nm": "Spillway",
+     "atk": 30
+    }
+   ]
+  },
+  "chairman": {
+   "n": "Blaze Chairman",
+   "a": "🏢",
+   "hp": 220,
+   "boss": 1,
+   "moves": [
+    {
+     "nm": "Hostile Fire",
+     "atk": 22
+    },
+    {
+     "nm": "Quarterly Burn",
+     "atk": 8,
+     "x": 3
+    },
+    {
+     "nm": "Golden Parachute",
+     "blk": 24,
+     "str": 3
+    },
+    {
+     "nm": "Smokescreen",
+     "shk": 2,
+     "blk": 12
+    }
+   ]
+  },
+  "baron": {
+   "n": "Smokestack Baron",
+   "a": "🏭",
+   "hp": 100,
+   "boss": 1,
+   "moves": [
+    {
+     "nm": "Belch Smog",
+     "smog": 2,
+     "blk": 10
+    },
+    {
+     "nm": "Smoke Punch",
+     "atk": 12
+    },
+    {
+     "nm": "Soot Storm",
+     "atk": 4,
+     "x": 3
+    },
+    {
+     "nm": "Stoke Furnace",
+     "str": 2,
+     "blk": 8
+    }
+   ]
+  }
+ },
+ "QUIPS": {
+  "baron": "Profits up, forests down!",
+  "tycoon": "Every tree has a price tag.",
+  "titan": "Every last drop is for sale.",
+  "chairman": "Burn it all. Bill it later.",
+  "kraken": "The ocean is just a really big pipeline.",
+  "rig": "Drill, baby, drill.",
+  "truck": "Clear the road, critters.",
+  "harvester": "Nothing grows back fast enough.",
+  "combine": "One crop. One owner.",
+  "damcrawler": "This river works for us now."
+ },
+ "STORY": [
+  [
+   "1-forest-home",
+   "The forest was home",
+   "For as long as anyone could remember, the great northern forest was home to everyone: wolves and woodchucks, moose and jays, and one scrappy dog named Scout."
+  ],
+  [
+   "2-machines-came",
+   "Then the machines came",
+   "Big companies looked at the trees and only saw lumber. They looked at the rivers and only saw profit. The bulldozers rolled in, and the forest began to disappear."
+  ],
+  [
+   "3-whole-world",
+   "It was happening everywhere",
+   "Across the world, the same greedy machines were draining the savannah, poisoning the seas and burning the rainforest, using up the planet's resources to make a few people richer."
+  ],
+  [
+   "4-scout-rallies",
+   "Scout makes a stand",
+   "Scout tied on a red bandana and called the animals together. If they stood as one pack, they could stop the machines and save the wild places, one forest at a time."
+  ]
+ ],
+ "KWS": [
+  [
+   "Exposed",
+   "#a0527a",
+   "Takes 50% more damage from attacks for X turns.",
+   "Husky Bite deals 6. Against an Exposed enemy it deals 9."
+  ],
+  [
+   "Shaken",
+   "#7a7d3a",
+   "Deals 25% less damage for X turns.",
+   "An attack of 12 becomes 9."
+  ],
+  [
+   "Chill",
+   "#3a8fc4",
+   "Deals 25% less damage and gains 25% less Block for X turns.",
+   "The Bulldozer's Plow drops from 14 to 10."
+  ],
+  [
+   "Ferocity",
+   "#c4452f",
+   "Attacks deal X more damage for the rest of the fight.",
+   "Ferocity 2 makes a 6 damage attack deal 8."
+  ],
+  [
+   "Thorns",
+   "#6b5a2e",
+   "When an enemy hits you, it takes X damage back. Ends at the start of your next turn.",
+   "Porcupine Quills gives Thorns 3."
+  ],
+  [
+   "Pack",
+   "#5a6f8f",
+   "Bonus if you already played another Pack card this turn. Pack cards say so on their bottom label.",
+   "Husky Bite, then Wolf Bite: Wolf Bite deals 8 instead of 5."
+  ],
+  [
+   "Pounce",
+   "#a3402c",
+   "Bonus if this is the first card you play this turn.",
+   "Lynx Pounce played first deals 11 instead of 7."
+  ],
+  [
+   "Ignores Block",
+   "#2f6f9e",
+   "Damage goes straight to HP, even if the enemy has Block.",
+   "Silent Owl."
+  ],
+  [
+   "Release",
+   "#7a5a35",
+   "The animal is set free: the card leaves your deck for the rest of this fight.",
+   "Hibernate."
+  ],
+  [
+   "Power",
+   "#8c5bb8",
+   "Played once and stays in effect for the rest of the fight.",
+   "Howl at the Moon, Caribou Migration."
+  ],
+  [
+   "Howl",
+   "#5a6f8f",
+   "Your Pack cards deal X more damage.",
+   "From Howl at the Moon."
+  ],
+  [
+   "Dam",
+   "#8a6a3a",
+   "Gain X Block at the start of your next turn.",
+   "From Beaver Dam."
+  ],
+  [
+   "Migration",
+   "#8c5bb8",
+   "Draw X extra cards at the start of each turn.",
+   "From Caribou Migration."
+  ],
+  [
+   "Watch",
+   "#c08a2e",
+   "Gain X Block at the start of each of your turns.",
+   "From Giraffe Watch."
+  ],
+  [
+   "Stash",
+   "#b5652a",
+   "Gain X extra Energy at the start of your next turn.",
+   "From Red Squirrel Stash."
+  ],
+  [
+   "Smog",
+   "#5b5e66",
+   "An unplayable card the Smokestack Baron adds to your deck. Each Smog in your hand makes him hit 3 harder.",
+   "Play other cards fast and keep your hand moving."
+  ]
+ ],
+ "FIGHTS": [
+  [
+   [
+    "saw"
+   ],
+   [
+    "raccoon"
+   ],
+   [
+    "drone"
+   ],
+   [
+    "poacher"
+   ]
+  ],
+  [
+   [
+    "raccoon",
+    "saw"
+   ],
+   [
+    "dozer"
+   ],
+   [
+    "fatcat",
+    "drone"
+   ],
+   [
+    "pipe"
+   ],
+   [
+    "sprayer"
+   ],
+   [
+    "poacher",
+    "drone"
+   ]
+  ],
+  [
+   [
+    "dozer",
+    "raccoon"
+   ],
+   [
+    "saw",
+    "raccoon"
+   ],
+   [
+    "drill"
+   ],
+   [
+    "fatcat",
+    "pipe"
+   ],
+   [
+    "drone",
+    "drone"
+   ],
+   [
+    "sprayer",
+    "poacher"
+   ],
+   [
+    "sprayer",
+    "raccoon"
+   ]
+  ]
+ ],
+ "FIGHTS2": [
+  [
+   [
+    "fencer"
+   ],
+   [
+    "duster"
+   ],
+   [
+    "jeep"
+   ]
+  ],
+  [
+   [
+    "lawyer",
+    "fencer"
+   ],
+   [
+    "pump"
+   ],
+   [
+    "jeep",
+    "duster"
+   ],
+   [
+    "duster",
+    "duster"
+   ]
+  ],
+  [
+   [
+    "pump",
+    "lawyer"
+   ],
+   [
+    "jeep",
+    "fencer"
+   ],
+   [
+    "duster",
+    "pump"
+   ],
+   [
+    "lawyer",
+    "jeep"
+   ]
+  ]
+ ],
+ "FIGHTS3": [
+  [
+   [
+    "torch"
+   ],
+   [
+    "palm"
+   ],
+   [
+    "smuggler"
+   ]
+  ],
+  [
+   [
+    "palm",
+    "torch"
+   ],
+   [
+    "dredge"
+   ],
+   [
+    "rancher"
+   ],
+   [
+    "smuggler",
+    "palm"
+   ]
+  ],
+  [
+   [
+    "rancher",
+    "palm"
+   ],
+   [
+    "dredge",
+    "torch"
+   ],
+   [
+    "smuggler",
+    "torch"
+   ],
+   [
+    "rancher",
+    "smuggler"
+   ]
+  ]
+ ],
+ "FIGHTS4": [
+  [
+   [
+    "barge"
+   ],
+   [
+    "slick"
+   ],
+   [
+    "finner"
+   ]
+  ],
+  [
+   [
+    "barge",
+    "slick"
+   ],
+   [
+    "trawler"
+   ],
+   [
+    "whaler"
+   ],
+   [
+    "finner",
+    "barge"
+   ]
+  ],
+  [
+   [
+    "whaler",
+    "barge"
+   ],
+   [
+    "trawler",
+    "slick"
+   ],
+   [
+    "finner",
+    "slick"
+   ],
+   [
+    "whaler",
+    "finner"
+   ]
+  ]
+ ],
+ "BIOMES": [
+  {
+   "key": "boreal",
+   "name": "The Boreal Forest",
+   "bg": "boreal-battle.jpg",
+   "starter": [
+    "husky-bite",
+    "husky-bite",
+    "ermine-flurry",
+    "goshawk-dive",
+    "lemming-burrow",
+    "lemming-burrow",
+    "lemming-burrow",
+    "lemming-burrow",
+    "marten-ambush",
+    "jay-cache",
+    "beaver-dam"
+   ],
+   "fights": [
+    [
+     [
+      "saw"
+     ],
+     [
+      "raccoon"
+     ],
+     [
+      "drone"
+     ],
+     [
+      "poacher"
+     ]
+    ],
+    [
+     [
+      "raccoon",
+      "saw"
+     ],
+     [
+      "dozer"
+     ],
+     [
+      "fatcat",
+      "drone"
+     ],
+     [
+      "pipe"
+     ],
+     [
+      "sprayer"
+     ],
+     [
+      "poacher",
+      "drone"
+     ]
+    ],
+    [
+     [
+      "dozer",
+      "raccoon"
+     ],
+     [
+      "saw",
+      "raccoon"
+     ],
+     [
+      "drill"
+     ],
+     [
+      "fatcat",
+      "pipe"
+     ],
+     [
+      "drone",
+      "drone"
+     ],
+     [
+      "sprayer",
+      "poacher"
+     ],
+     [
+      "sprayer",
+      "raccoon"
+     ]
+    ]
+   ],
+   "elites": [
+    "truck",
+    "harvester"
+   ],
+   "bosses": [
+    "baron",
+    "tycoon"
+   ],
+   "next": "The machines are gone and the Boreal animals are coming home. But far to the south, Thirst Corp is draining the savannah's rivers dry, and the lions, elephants and zebras are running out of water."
+  },
+  {
+   "key": "savannah",
+   "name": "The Savannah",
+   "bg": "savannah-battle.jpg",
+   "starter": [
+    "jackal-bite",
+    "jackal-bite",
+    "mongoose-strike",
+    "secretary-kick",
+    "tortoise-shell",
+    "tortoise-shell",
+    "tortoise-shell",
+    "tortoise-shell",
+    "leopard-ambush",
+    "weaver-nest",
+    "aardvark-dig"
+   ],
+   "fights": [
+    [
+     [
+      "fencer"
+     ],
+     [
+      "duster"
+     ],
+     [
+      "jeep"
+     ]
+    ],
+    [
+     [
+      "lawyer",
+      "fencer"
+     ],
+     [
+      "pump"
+     ],
+     [
+      "jeep",
+      "duster"
+     ],
+     [
+      "duster",
+      "duster"
+     ]
+    ],
+    [
+     [
+      "pump",
+      "lawyer"
+     ],
+     [
+      "jeep",
+      "fencer"
+     ],
+     [
+      "duster",
+      "pump"
+     ],
+     [
+      "lawyer",
+      "jeep"
+     ]
+    ]
+   ],
+   "elites": [
+    "combine"
+   ],
+   "bosses": [
+    "titan"
+   ],
+   "next": "The savannah's rivers run free again. But deep in the Amazon, the Blaze Chairman is burning the rainforest to clear land for cattle, palm oil and gold. Jaguars, sloths and macaws are fleeing the smoke."
+  },
+  {
+   "key": "rainforest",
+   "name": "The Rainforest",
+   "bg": "rainforest-battle.jpg",
+   "starter": [
+    "ocelot-swipe",
+    "ocelot-swipe",
+    "dart-frog-double",
+    "harpy-dive",
+    "armadillo-curl",
+    "armadillo-curl",
+    "armadillo-curl",
+    "armadillo-curl",
+    "jaguar-ambush",
+    "toucan-forage",
+    "sloth-hang"
+   ],
+   "fights": [
+    [
+     [
+      "torch"
+     ],
+     [
+      "palm"
+     ],
+     [
+      "smuggler"
+     ]
+    ],
+    [
+     [
+      "palm",
+      "torch"
+     ],
+     [
+      "dredge"
+     ],
+     [
+      "rancher"
+     ],
+     [
+      "smuggler",
+      "palm"
+     ]
+    ],
+    [
+     [
+      "rancher",
+      "palm"
+     ],
+     [
+      "dredge",
+      "torch"
+     ],
+     [
+      "smuggler",
+      "torch"
+     ],
+     [
+      "rancher",
+      "smuggler"
+     ]
+    ]
+   ],
+   "elites": [
+    "damcrawler"
+   ],
+   "bosses": [
+    "chairman"
+   ],
+   "next": "The Amazon breathes again. But out at sea, the Petro Kraken is drilling the ocean floor and choking the reefs with oil and plastic. Whales, turtles and seabirds are running out of clean water."
+  },
+  {
+   "key": "marine",
+   "name": "The Ocean",
+   "bg": "marine-battle.jpg",
+   "starter": [
+    "orca-bite",
+    "orca-bite",
+    "barracuda-dart",
+    "frigatebird-dive",
+    "sea-turtle-shell",
+    "sea-turtle-shell",
+    "sea-turtle-shell",
+    "sea-turtle-shell",
+    "tiger-shark-ambush",
+    "puffin-fishing",
+    "octopus-ink"
+   ],
+   "fights": [
+    [
+     [
+      "barge"
+     ],
+     [
+      "slick"
+     ],
+     [
+      "finner"
+     ]
+    ],
+    [
+     [
+      "barge",
+      "slick"
+     ],
+     [
+      "trawler"
+     ],
+     [
+      "whaler"
+     ],
+     [
+      "finner",
+      "barge"
+     ]
+    ],
+    [
+     [
+      "whaler",
+      "barge"
+     ],
+     [
+      "trawler",
+      "slick"
+     ],
+     [
+      "finner",
+      "slick"
+     ],
+     [
+      "whaler",
+      "finner"
+     ]
+    ]
+   ],
+   "elites": [
+    "rig"
+   ],
+   "bosses": [
+    "kraken"
+   ]
+  }
+ ],
+ "EVENTS": [
+  {
+   "t": "Lingonberry patch",
+   "a": "🫐",
+   "d": "Frozen berries glitter under the snow. Scout sniffs them hopefully.",
+   "o": [
+    [
+     "Eat them: heal 12 HP"
+    ],
+    [
+     "Leave them for the birds"
+    ]
+   ]
+  },
+  {
+   "t": "Calf in the snowdrift",
+   "a": "🫎",
+   "d": "A moose calf is stuck in a deep drift. Its mother watches from the trees.",
+   "o": [
+    [
+     "Dig it out: lose 6 HP, a random Uncommon animal joins you"
+    ],
+    [
+     "Walk on"
+    ]
+   ]
+  },
+  {
+   "t": "Trapper's cabin",
+   "a": "🛖",
+   "d": "An empty cabin with an old trap rusting by the door.",
+   "o": [
+    [
+     "Free an animal: remove a card from your deck"
+    ],
+    [
+     "Rest inside: heal 6 HP"
+    ]
+   ]
+  },
+  {
+   "t": "Abandoned logging camp",
+   "a": "🏚️",
+   "d": "Rusty trailers sit in a muddy clearing. Something glints inside one, but the floor looks rotten.",
+   "o": [
+    [
+     "Search the trailers: lose 8 HP, find a charm"
+    ],
+    [
+     "Smash the chainsaws: upgrade a random card"
+    ]
+   ]
+  },
+  {
+   "t": "Beaver pond",
+   "a": "🦫",
+   "d": "A beaver family is patching a dam the bulldozers cracked.",
+   "o": [
+    [
+     "Help them: upgrade a random card"
+    ],
+    [
+     "Take a cold swim: heal 10 HP"
+    ]
+   ]
+  },
+  {
+   "t": "Wolf den",
+   "a": "🐺",
+   "d": "Hungry pups peek out of a den under the roots. The pack watches you closely.",
+   "o": [
+    [
+     "Share your food: lose 5 HP, an upgraded Wolf Bite joins you"
+    ],
+    [
+     "Back away slowly"
+    ]
+   ]
+  },
+  {
+   "t": "Old-growth spruce",
+   "a": "🌲",
+   "d": "A spruce older than any road stands alone among the stumps. Its roots make a dry, quiet hollow.",
+   "o": [
+    [
+     "Rest in its roots: +6 Max HP"
+    ],
+    [
+     "Leave an offering: remove a card from your deck"
+    ]
+   ]
+  },
+  {
+   "t": "Shrinking waterhole",
+   "b": "savannah",
+   "a": "💧",
+   "d": "Zebras and impalas crowd a waterhole that Thirst Corp's pipes are draining.",
+   "o": [
+    [
+     "Dig a new channel: lose 6 HP, a random Uncommon animal joins you"
+    ],
+    [
+     "Share your water: +4 Max HP"
+    ]
+   ]
+  },
+  {
+   "t": "Snare line",
+   "b": "savannah",
+   "a": "🪤",
+   "d": "Wire snares are strung between the acacias. A young zebra is caught in one.",
+   "o": [
+    [
+     "Free the zebra: lose 5 HP, upgrade a random card"
+    ],
+    [
+     "Cut every snare: remove a card from your deck"
+    ]
+   ]
+  },
+  {
+   "t": "Baobab shade",
+   "b": "savannah",
+   "a": "🌳",
+   "d": "An ancient baobab throws a wide pool of shade. Something shiny is wedged high in its branches.",
+   "o": [
+    [
+     "Rest in the shade: heal 12 HP"
+    ],
+    [
+     "Climb for it: lose 6 HP, find a charm"
+    ]
+   ]
+  },
+  {
+   "t": "Ranger camp",
+   "b": "savannah",
+   "a": "⛺",
+   "d": "A tired ranger is guarding the last rhinos alone. She offers to trade.",
+   "o": [
+    [
+     "Trade supplies: a random Common animal joins you"
+    ],
+    [
+     "Get patched up: heal 8 HP"
+    ]
+   ]
+  },
+  {
+   "t": "Stranded whale",
+   "b": "marine",
+   "a": "🐋",
+   "d": "A young humpback is stuck on a sandbar as the tide goes out.",
+   "o": [
+    [
+     "Dig a channel: lose 10 HP, upgrade a random card"
+    ],
+    [
+     "Splash it with water until the tide returns: heal 12 HP"
+    ]
+   ]
+  },
+  {
+   "t": "Tide pools",
+   "b": "marine",
+   "a": "🦀",
+   "d": "The low tide has left rock pools full of starfish, crabs and anemones.",
+   "o": [
+    [
+     "Rest on the warm rocks: heal 20 HP"
+    ],
+    [
+     "Explore the pools: a random Common animal joins you"
+    ]
+   ]
+  },
+  {
+   "t": "Turtle nesting beach",
+   "b": "marine",
+   "a": "🐢",
+   "d": "Baby sea turtles are hatching, but bright hotel lights are leading them the wrong way.",
+   "o": [
+    [
+     "Guide them to the sea: remove a card from your deck"
+    ],
+    [
+     "Unplug the lights: +8 Max HP"
+    ]
+   ]
+  },
+  {
+   "t": "Ghost net",
+   "b": "marine",
+   "a": "🕸️",
+   "d": "An abandoned fishing net drifts past with a sea turtle tangled in it.",
+   "o": [
+    [
+     "Cut it free: lose 8 HP, find a charm"
+    ],
+    [
+     "Swim on"
+    ]
+   ]
+  },
+  {
+   "t": "Burning ridge",
+   "b": "rainforest",
+   "a": "🔥",
+   "d": "Smoke pours over the ridge. A family of sloths is stuck in a tree right in the fire's path.",
+   "o": [
+    [
+     "Carry them out: lose 10 HP, upgrade a random card"
+    ],
+    [
+     "Run for the river: heal 12 HP"
+    ]
+   ]
+  },
+  {
+   "t": "Clay lick",
+   "b": "rainforest",
+   "a": "🦜",
+   "d": "Hundreds of macaws are crowding a riverbank cliff of mineral clay.",
+   "o": [
+    [
+     "Rest and eat: heal 18 HP"
+    ],
+    [
+     "Watch the macaws: a random Common animal joins you"
+    ]
+   ]
+  },
+  {
+   "t": "Research station",
+   "b": "rainforest",
+   "a": "🔬",
+   "d": "A lone biologist is counting frogs. She has supplies to spare and wants to trade notes.",
+   "o": [
+    [
+     "Trade notes: remove a card from your deck"
+    ],
+    [
+     "Take supplies: +8 Max HP"
+    ]
+   ]
+  },
+  {
+   "t": "Gold miners' camp",
+   "b": "rainforest",
+   "a": "⛏️",
+   "d": "The camp is empty, but a dredge is still poisoning the river with mercury.",
+   "o": [
+    [
+     "Sabotage the dredge: lose 8 HP, find a charm"
+    ],
+    [
+     "Sneak past"
+    ]
+   ]
+  },
+  {
+   "t": "Northern lights",
+   "a": "🌌",
+   "d": "Green light ripples across the night sky. Somewhere, wolves begin to howl.",
+   "o": [
+    [
+     "Watch the sky: +5 Max HP"
+    ],
+    [
+     "Howl along: a random Common animal joins you"
+    ]
+   ]
+  }
+ ],
+ "TUTDECK": [
+  "husky-bite",
+  "lemming-burrow",
+  "goshawk-dive",
+  "husky-bite",
+  "jay-cache",
+  "ermine-flurry",
+  "lemming-burrow",
+  "husky-bite",
+  "lemming-burrow",
+  "goshawk-dive",
+  "lemming-burrow"
+ ],
+ "TUT": [
+  {
+   "t": "Welcome to your first fight! Scout is on the left. The machine is on the right. Bring its HP bar to 0 to win.",
+   "hl": "#foes .unit"
+  },
+  {
+   "t": "This orb is your Energy. You get 3 every turn. Each card costs the number in its top corner.",
+   "hl": "#en"
+  },
+  {
+   "t": "Tap Husky Bite to pick it up, then tap the Chainsaw Bot to bite it.",
+   "hl": "#hand"
+  },
+  {
+   "t": "See the icon above the bot? That is its intent: what it will do on its next turn. It is about to attack.",
+   "hl": "#foes .intent"
+  },
+  {
+   "t": "Now play Lemming Burrow: tap it, then tap it again. It gives Block, which soaks up damage until your next turn.",
+   "hl": "#hand"
+  },
+  {
+   "t": "You have 1 Energy left. Play Goshawk Dive on the bot, then tap End Turn.",
+   "hl": "#end"
+  },
+  {
+   "t": "Your Block absorbed the hit! Block wears off at the start of your turn, so gain it when an attack is coming."
+  },
+  {
+   "t": "Goshawk Dive also gave the bot Chill, so it hits softer. Tap any unit to read its statuses. All keywords are listed in the pause menu.",
+   "hl": "#helpBtn"
+  },
+  {
+   "t": "Canada Jay Cache costs 0 and draws a card. Now finish the bot off!",
+   "hl": "#hand"
+  }
+ ],
+ "ART": [
+  "sperm-whale-dive",
+  "parrotfish-reef",
+  "swordfish-lunge",
+  "moray-snap",
+  "sardine-school",
+  "mantis-shrimp",
+  "clownfish-anemone",
+  "seahorse-drift",
+  "pelican-scoop",
+  "beluga-chorus",
+  "hammerhead-slam",
+  "sea-lion-rush",
+  "manatee-graze",
+  "jellyfish-bloom",
+  "humpback-song",
+  "walrus-wall",
+  "manta-glide",
+  "orca-bite",
+  "barracuda-dart",
+  "frigatebird-dive",
+  "sea-turtle-shell",
+  "tiger-shark-ambush",
+  "puffin-fishing",
+  "octopus-ink",
+  "capybara-calm",
+  "howler-call",
+  "tapir-charge",
+  "poison-frog",
+  "leafcutter-swarm",
+  "macaw-flock",
+  "piranha-frenzy",
+  "anaconda-squeeze",
+  "caiman-snap",
+  "river-dolphin",
+  "morpho-swarm",
+  "coati-troop",
+  "tamandua-dig",
+  "giant-otter",
+  "electric-eel",
+  "kinkajou-feast",
+  "ocelot-swipe",
+  "armadillo-curl",
+  "jaguar-ambush",
+  "toucan-forage",
+  "sloth-hang",
+  "dart-frog-double",
+  "harpy-dive",
+  "mongoose-strike",
+  "secretary-kick",
+  "zebra-dazzle",
+  "meerkat-lookout",
+  "wild-dog-pack",
+  "impala-leap",
+  "warthog-charge",
+  "vulture-circle",
+  "honey-badger",
+  "cheetah-sprint",
+  "elephant-stomp",
+  "rhino-charge",
+  "giraffe-watch",
+  "hyena-cackle",
+  "oxpecker-pals",
+  "lion-pride",
+  "great-migration",
+  "hippo-rage",
+  "jackal-bite",
+  "tortoise-shell",
+  "leopard-ambush",
+  "weaver-nest",
+  "aardvark-dig",
+  "wood-bison",
+  "loon-call",
+  "red-squirrel",
+  "otter-slide",
+  "ermine-flurry",
+  "goshawk-dive",
+  "hibernate",
+  "caribou-migration",
+  "fox-trail",
+  "muskox-circle",
+  "elk-stampede",
+  "marten-ambush",
+  "howl-at-the-moon",
+  "husky-bite",
+  "lemming-burrow",
+  "jay-cache",
+  "wolf-bite",
+  "moose-charge",
+  "beaver-dam",
+  "grizzly-maul",
+  "wolverine-fury",
+  "hare-dash",
+  "lynx-pounce",
+  "porcupine-quills",
+  "ravens-trick",
+  "silent-owl"
+ ],
+ "SPRITES": [
+  "rig",
+  "kraken",
+  "slick",
+  "barge",
+  "finner",
+  "trawler",
+  "whaler",
+  "torch",
+  "smuggler",
+  "dredge",
+  "palm",
+  "rancher",
+  "damcrawler",
+  "chairman",
+  "fencer",
+  "jeep",
+  "pump",
+  "duster",
+  "lawyer",
+  "combine",
+  "titan",
+  "poacher",
+  "sprayer",
+  "tycoon",
+  "drone",
+  "fatcat",
+  "pipe",
+  "drill",
+  "harvester",
+  "scout",
+  "saw",
+  "raccoon",
+  "dozer",
+  "truck",
+  "baron"
+ ],
+ "ROWS": 8,
+ "COLS": 4
+}

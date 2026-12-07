@@ -4,3 +4,5 @@ node_modules/
 *.jks
 android/app/build/
 ios/App/Pods/
+godot/.godot/
+build/
