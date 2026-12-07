@@ -705,7 +705,7 @@ func _float(u: Unit, text: String, kind: String) -> void:
 	var uv := _view(u)
 	if uv == null:
 		return
-	var col := {"": Color("ff5a4a"), "b": Color("8fd8ff"), "h": Color("7dff8a"), "s": Color("ffd34d"), "c": Color("9fe0ff")}.get(kind, Color.WHITE)
+	var col: Color = {"": Color("ff5a4a"), "b": Color("8fd8ff"), "h": Color("7dff8a"), "s": Color("ffd34d"), "c": Color("9fe0ff")}.get(kind, Color.WHITE)
 	var l := UI.label(text, 34, col, "title", 8)
 	fx_layer.add_child(l)
 	var r := uv.get_global_rect()
@@ -949,7 +949,7 @@ func encounter() -> void:
 		v.add_child(UI.label(ev.a, 80))
 		p(v, ev.d)
 		for k in ev.o.size():
-			var kk := k
+			var kk: int = k
 			btn(v, ev.o[k][0], func(): choose_event(kk), k == 0))
 
 

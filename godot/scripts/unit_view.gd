@@ -106,7 +106,7 @@ func setup(u: Unit, sz: float) -> UnitView:
 
 func refresh(b: Battle) -> void:
 	var u := unit
-	var bw := _bar_fill.get_parent().custom_minimum_size.x - 6
+	var bw: float = (_bar_fill.get_parent() as Control).custom_minimum_size.x - 6
 	_bar_fill.size.x = maxf(0, bw * u.hp / float(maxi(1, u.max_hp)))
 	_bar_text.text = "%d / %d" % [u.hp, u.max_hp]
 	_block.visible = u.block > 0

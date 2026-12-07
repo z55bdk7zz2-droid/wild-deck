@@ -48,7 +48,7 @@ func setup(card_id: String) -> CardView:
 
 	var art_h := 92.0 if long else 108.0
 	var frame := Panel.new()
-	var rc := {"uncommon": Color("2f7fb0"), "rare": Color("d9a628")}.get(d.r, Color("6b4a28"))
+	var rc: Color = {"uncommon": Color("2f7fb0"), "rare": Color("d9a628")}.get(d.r, Color("6b4a28"))
 	frame.add_theme_stylebox_override("panel", UI.sb(Color("cfe0e8"), rc, 3, 8))
 	frame.position = Vector2(8, 48)
 	frame.size = Vector2(W - 16, art_h)

@@ -153,10 +153,10 @@ func _make(k: String) -> AudioStreamWAV:
 
 func _song(m: String) -> AudioStreamWAV:
 	var b := PackedFloat32Array()
-	var bpm := {"calm": 84.0, "battle": 120.0, "boss": 132.0}.get(m, 90.0)
+	var bpm: float = {"calm": 84.0, "battle": 120.0, "boss": 132.0}.get(m, 90.0)
 	var beat: float = 60.0 / bpm
 	var scale := [0, 2, 4, 7, 9, 12] if m == "calm" else [0, 3, 5, 7, 10, 12]
-	var root := {"calm": 220.0, "battle": 196.0, "boss": 164.8}.get(m, 220.0)
+	var root: float = {"calm": 220.0, "battle": 196.0, "boss": 164.8}.get(m, 220.0)
 	var rr := RandomNumberGenerator.new()
 	rr.seed = hash(m)
 	var bars := 8
