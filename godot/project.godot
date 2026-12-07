@@ -12,6 +12,7 @@ config/icon="res://art/logo.png"
 [autoload]
 
 Data="*res://scripts/data.gd"
+Sound="*res://scripts/sound.gd"
 
 [display]
 
@@ -22,10 +23,6 @@ window/size/window_height_override=845
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
-
-[input_devices]
-
-pointing/emulate_touch_from_mouse=true
 
 [rendering]
 

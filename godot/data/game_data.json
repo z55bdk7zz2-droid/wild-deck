@@ -58,7 +58,8 @@
    "r": "starter",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 6 damage."
+   "d": "Deal 6 damage.",
+   "f": true
   },
   "ermine-flurry": {
    "n": "Ermine Flurry",
@@ -67,7 +68,8 @@
    "t": "atk",
    "r": "starter",
    "tg": 1,
-   "d": "Deal 3 damage twice."
+   "d": "Deal 3 damage twice.",
+   "f": true
   },
   "goshawk-dive": {
    "n": "Goshawk Dive",
@@ -76,7 +78,8 @@
    "t": "atk",
    "r": "starter",
    "tg": 1,
-   "d": "Deal 5 damage. Chill 1."
+   "d": "Deal 5 damage. Chill 1.",
+   "f": true
   },
   "lemming-burrow": {
    "n": "Lemming Burrow",
@@ -84,7 +87,8 @@
    "c": 1,
    "t": "skl",
    "r": "starter",
-   "d": "Gain 5 Block."
+   "d": "Gain 5 Block.",
+   "f": true
   },
   "marten-ambush": {
    "n": "Pine Marten Ambush",
@@ -93,7 +97,8 @@
    "t": "atk",
    "r": "starter",
    "tg": 1,
-   "d": "Deal 9 damage. Exposed 2."
+   "d": "Deal 9 damage. Exposed 2.",
+   "f": true
   },
   "jay-cache": {
    "n": "Canada Jay Cache",
@@ -101,7 +106,8 @@
    "c": 0,
    "t": "skl",
    "r": "starter",
-   "d": "Draw 1 card."
+   "d": "Draw 1 card.",
+   "f": true
   },
   "beaver-dam": {
    "n": "Beaver Dam",
@@ -109,7 +115,8 @@
    "c": 1,
    "t": "skl",
    "r": "signature",
-   "d": "Gain 7 Block. Next turn, gain 3 Block."
+   "d": "Gain 7 Block. Next turn, gain 3 Block.",
+   "f": true
   },
   "wolf-bite": {
    "n": "Wolf Bite",
@@ -119,7 +126,8 @@
    "r": "common",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 5 damage. Pack: deal 3 more."
+   "d": "Deal 5 damage. Pack: deal 3 more.",
+   "f": true
   },
   "fox-trail": {
    "n": "Red Fox Trail",
@@ -129,7 +137,8 @@
    "r": "common",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 4 damage. Pack: draw 1 card."
+   "d": "Deal 4 damage. Pack: draw 1 card.",
+   "f": true
   },
   "muskox-circle": {
    "n": "Muskox Circle",
@@ -138,7 +147,8 @@
    "t": "skl",
    "r": "common",
    "pack": 1,
-   "d": "Gain 6 Block. Pack: gain 4 more Block."
+   "d": "Gain 6 Block. Pack: gain 4 more Block.",
+   "f": true
   },
   "elk-stampede": {
    "n": "Elk Stampede",
@@ -147,7 +157,8 @@
    "t": "atk",
    "r": "uncommon",
    "pack": 1,
-   "d": "Deal 6 damage to ALL enemies. Pack: deal 3 more."
+   "d": "Deal 6 damage to ALL enemies. Pack: deal 3 more.",
+   "f": true
   },
   "hare-dash": {
    "n": "Hare Dash",
@@ -155,7 +166,8 @@
    "c": 0,
    "t": "skl",
    "r": "common",
-   "d": "Gain 3 Block. Draw 1 card."
+   "d": "Gain 3 Block. Draw 1 card.",
+   "f": true
   },
   "ravens-trick": {
    "n": "Raven's Trick",
@@ -164,7 +176,8 @@
    "t": "skl",
    "r": "common",
    "tg": 1,
-   "d": "Chill 2. Draw 1 card."
+   "d": "Chill 2. Draw 1 card.",
+   "f": true
   },
   "porcupine-quills": {
    "n": "Porcupine Quills",
@@ -172,7 +185,8 @@
    "c": 1,
    "t": "skl",
    "r": "common",
-   "d": "Gain 6 Block. Thorns 3 this turn."
+   "d": "Gain 6 Block. Thorns 3 this turn.",
+   "f": true
   },
   "lynx-pounce": {
    "n": "Lynx Pounce",
@@ -181,7 +195,8 @@
    "t": "atk",
    "r": "common",
    "tg": 1,
-   "d": "Deal 7 damage. Pounce: deal 4 more."
+   "d": "Deal 7 damage. Pounce: deal 4 more.",
+   "f": true
   },
   "moose-charge": {
    "n": "Moose Charge",
@@ -190,7 +205,8 @@
    "t": "atk",
    "r": "uncommon",
    "tg": 1,
-   "d": "Deal 14 damage. Exposed 1."
+   "d": "Deal 14 damage. Exposed 1.",
+   "f": true
   },
   "silent-owl": {
    "n": "Silent Owl",
@@ -199,7 +215,8 @@
    "t": "atk",
    "r": "uncommon",
    "tg": 1,
-   "d": "Deal 7 damage. Ignores Block."
+   "d": "Deal 7 damage. Ignores Block.",
+   "f": true
   },
   "wolverine-fury": {
    "n": "Wolverine Fury",
@@ -208,7 +225,8 @@
    "t": "atk",
    "r": "uncommon",
    "tg": 1,
-   "d": "Deal 4 damage twice. Below half HP: three times."
+   "d": "Deal 4 damage twice. Below half HP: three times.",
+   "f": true
   },
   "howl-at-the-moon": {
    "n": "Howl at the Moon",
@@ -216,7 +234,8 @@
    "c": 1,
    "t": "pwr",
    "r": "uncommon",
-   "d": "Your Pack cards deal 2 more damage."
+   "d": "Your Pack cards deal 2 more damage.",
+   "f": true
   },
   "grizzly-maul": {
    "n": "Grizzly Maul",
@@ -225,7 +244,8 @@
    "t": "atk",
    "r": "rare",
    "tg": 1,
-   "d": "Deal 24 damage. Chill 2."
+   "d": "Deal 24 damage. Chill 2.",
+   "f": true
   },
   "hibernate": {
    "n": "Hibernate",
@@ -234,7 +254,8 @@
    "t": "skl",
    "r": "rare",
    "ex": 1,
-   "d": "Heal 10 HP. Gain 12 Block. End your turn. Release."
+   "d": "Heal 10 HP. Gain 12 Block. End your turn. Release.",
+   "f": true
   },
   "caribou-migration": {
    "n": "Caribou Migration",
@@ -242,7 +263,8 @@
    "c": 2,
    "t": "pwr",
    "r": "rare",
-   "d": "At the start of each turn, draw 1 extra card."
+   "d": "At the start of each turn, draw 1 extra card.",
+   "f": true
   },
   "wood-bison": {
    "n": "Wood Bison",
@@ -251,7 +273,8 @@
    "t": "skl",
    "r": "uncommon",
    "pack": 1,
-   "d": "Gain 11 Block. Pack: gain 5 more Block."
+   "d": "Gain 11 Block. Pack: gain 5 more Block.",
+   "f": true
   },
   "loon-call": {
    "n": "Loon Call",
@@ -259,7 +282,8 @@
    "c": 1,
    "t": "skl",
    "r": "common",
-   "d": "Chill ALL enemies 1. Draw 1 card."
+   "d": "Chill ALL enemies 1. Draw 1 card.",
+   "f": true
   },
   "red-squirrel": {
    "n": "Red Squirrel Stash",
@@ -267,7 +291,8 @@
    "c": 0,
    "t": "skl",
    "r": "common",
-   "d": "Gain 3 Block. Next turn, gain 1 Energy."
+   "d": "Gain 3 Block. Next turn, gain 1 Energy.",
+   "f": true
   },
   "otter-slide": {
    "n": "Otter Slide",
@@ -276,7 +301,8 @@
    "t": "atk",
    "r": "common",
    "tg": 1,
-   "d": "Deal 5 damage. Draw 1 card."
+   "d": "Deal 5 damage. Draw 1 card.",
+   "f": true
   },
   "jackal-bite": {
    "n": "Jackal Bite",
@@ -287,7 +313,8 @@
    "b": "savannah",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 9 damage."
+   "d": "Deal 9 damage.",
+   "f": true
   },
   "mongoose-strike": {
    "n": "Mongoose Strike",
@@ -297,7 +324,8 @@
    "r": "starter",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 5 damage twice."
+   "d": "Deal 5 damage twice.",
+   "f": true
   },
   "secretary-kick": {
    "n": "Secretary Bird Kick",
@@ -307,7 +335,8 @@
    "r": "starter",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 8 damage. Shaken 1."
+   "d": "Deal 8 damage. Shaken 1.",
+   "f": true
   },
   "tortoise-shell": {
    "n": "Tortoise Shell",
@@ -316,7 +345,8 @@
    "t": "skl",
    "r": "starter",
    "b": "savannah",
-   "d": "Gain 8 Block."
+   "d": "Gain 8 Block.",
+   "f": true
   },
   "leopard-ambush": {
    "n": "Leopard Ambush",
@@ -326,7 +356,8 @@
    "r": "starter",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 14 damage. Exposed 2."
+   "d": "Deal 14 damage. Exposed 2.",
+   "f": true
   },
   "weaver-nest": {
    "n": "Weaver Nest",
@@ -335,7 +366,8 @@
    "t": "skl",
    "r": "starter",
    "b": "savannah",
-   "d": "Draw 1 card."
+   "d": "Draw 1 card.",
+   "f": true
   },
   "aardvark-dig": {
    "n": "Aardvark Dig",
@@ -344,7 +376,8 @@
    "t": "skl",
    "r": "signature",
    "b": "savannah",
-   "d": "Gain 9 Block. Next turn, gain 6 Block."
+   "d": "Gain 9 Block. Next turn, gain 6 Block.",
+   "f": true
   },
   "zebra-dazzle": {
    "n": "Zebra Dazzle",
@@ -354,7 +387,8 @@
    "r": "common",
    "b": "savannah",
    "tg": 1,
-   "d": "Gain 8 Block. Shaken 1."
+   "d": "Gain 8 Block. Shaken 1.",
+   "f": true
   },
   "meerkat-lookout": {
    "n": "Meerkat Lookout",
@@ -363,7 +397,8 @@
    "t": "skl",
    "r": "common",
    "b": "savannah",
-   "d": "Gain 3 Block. Draw 1 card."
+   "d": "Gain 3 Block. Draw 1 card.",
+   "f": true
   },
   "wild-dog-pack": {
    "n": "Wild Dog Pack",
@@ -374,7 +409,8 @@
    "b": "savannah",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 6 damage. Pack: deal it twice."
+   "d": "Deal 6 damage. Pack: deal it twice.",
+   "f": true
   },
   "impala-leap": {
    "n": "Impala Leap",
@@ -383,7 +419,8 @@
    "t": "skl",
    "r": "common",
    "b": "savannah",
-   "d": "Gain 11 Block. Pounce: draw 1 card."
+   "d": "Gain 11 Block. Pounce: draw 1 card.",
+   "f": true
   },
   "warthog-charge": {
    "n": "Warthog Charge",
@@ -393,7 +430,8 @@
    "r": "common",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 12 damage."
+   "d": "Deal 12 damage.",
+   "f": true
   },
   "vulture-circle": {
    "n": "Vulture Circle",
@@ -403,7 +441,8 @@
    "r": "common",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 6 damage. If the enemy is below half HP, deal 12 more."
+   "d": "Deal 6 damage. If the enemy is below half HP, deal 12 more.",
+   "f": true
   },
   "honey-badger": {
    "n": "Honey Badger",
@@ -413,7 +452,8 @@
    "r": "common",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 9 damage. Exposed 1."
+   "d": "Deal 9 damage. Exposed 1.",
+   "f": true
   },
   "cheetah-sprint": {
    "n": "Cheetah Sprint",
@@ -423,7 +463,8 @@
    "r": "uncommon",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 14 damage. Pounce: deal 9 more."
+   "d": "Deal 14 damage. Pounce: deal 9 more.",
+   "f": true
   },
   "elephant-stomp": {
    "n": "Elephant Stomp",
@@ -432,7 +473,8 @@
    "t": "atk",
    "r": "uncommon",
    "b": "savannah",
-   "d": "Deal 15 damage to ALL enemies."
+   "d": "Deal 15 damage to ALL enemies.",
+   "f": true
   },
   "rhino-charge": {
    "n": "Rhino Charge",
@@ -442,7 +484,8 @@
    "r": "uncommon",
    "b": "savannah",
    "tg": 1,
-   "d": "Gain 12 Block. Deal 15 damage."
+   "d": "Gain 12 Block. Deal 15 damage.",
+   "f": true
   },
   "giraffe-watch": {
    "n": "Giraffe Watch",
@@ -451,7 +494,8 @@
    "t": "pwr",
    "r": "uncommon",
    "b": "savannah",
-   "d": "At the start of each turn, gain 5 Block."
+   "d": "At the start of each turn, gain 5 Block.",
+   "f": true
   },
   "hyena-cackle": {
    "n": "Hyena Cackle",
@@ -461,7 +505,8 @@
    "r": "uncommon",
    "b": "savannah",
    "pack": 1,
-   "d": "ALL enemies Shaken 2. Pack: also Exposed 1."
+   "d": "ALL enemies Shaken 2. Pack: also Exposed 1.",
+   "f": true
   },
   "oxpecker-pals": {
    "n": "Oxpecker Pals",
@@ -470,7 +515,8 @@
    "t": "skl",
    "r": "uncommon",
    "b": "savannah",
-   "d": "Heal 6 HP. Gain 8 Block."
+   "d": "Heal 6 HP. Gain 8 Block.",
+   "f": true
   },
   "lion-pride": {
    "n": "Lion Pride",
@@ -479,7 +525,8 @@
    "t": "pwr",
    "r": "rare",
    "b": "savannah",
-   "d": "Gain Ferocity 4."
+   "d": "Gain Ferocity 4.",
+   "f": true
   },
   "great-migration": {
    "n": "Great Migration",
@@ -488,7 +535,8 @@
    "t": "atk",
    "r": "rare",
    "b": "savannah",
-   "d": "Deal 9 damage to a random enemy 4 times."
+   "d": "Deal 9 damage to a random enemy 4 times.",
+   "f": true
   },
   "hippo-rage": {
    "n": "Hippo Rage",
@@ -498,7 +546,8 @@
    "r": "rare",
    "b": "savannah",
    "tg": 1,
-   "d": "Deal 33 damage. Lose 4 HP."
+   "d": "Deal 33 damage. Lose 4 HP.",
+   "f": true
   },
   "ocelot-swipe": {
    "n": "Ocelot Swipe",
@@ -509,7 +558,8 @@
    "b": "rainforest",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 12 damage."
+   "d": "Deal 12 damage.",
+   "f": true
   },
   "dart-frog-double": {
    "n": "Dart Frog Hop",
@@ -519,7 +569,8 @@
    "r": "starter",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 6 damage twice."
+   "d": "Deal 6 damage twice.",
+   "f": true
   },
   "harpy-dive": {
    "n": "Harpy Eagle Dive",
@@ -529,7 +580,8 @@
    "r": "starter",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 10 damage. Chill 1."
+   "d": "Deal 10 damage. Chill 1.",
+   "f": true
   },
   "armadillo-curl": {
    "n": "Armadillo Curl",
@@ -538,7 +590,8 @@
    "t": "skl",
    "r": "starter",
    "b": "rainforest",
-   "d": "Gain 10 Block."
+   "d": "Gain 10 Block.",
+   "f": true
   },
   "jaguar-ambush": {
    "n": "Jaguar Ambush",
@@ -548,7 +601,8 @@
    "r": "starter",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 18 damage. Exposed 2."
+   "d": "Deal 18 damage. Exposed 2.",
+   "f": true
   },
   "toucan-forage": {
    "n": "Toucan Forage",
@@ -557,7 +611,8 @@
    "t": "skl",
    "r": "starter",
    "b": "rainforest",
-   "d": "Draw 1 card."
+   "d": "Draw 1 card.",
+   "f": true
   },
   "sloth-hang": {
    "n": "Sloth Hang",
@@ -566,7 +621,8 @@
    "t": "skl",
    "r": "signature",
    "b": "rainforest",
-   "d": "Gain 12 Block. Next turn, gain 8 Block."
+   "d": "Gain 12 Block. Next turn, gain 8 Block.",
+   "f": true
   },
   "orca-bite": {
    "n": "Orca Bite",
@@ -577,7 +633,8 @@
    "b": "marine",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 15 damage."
+   "d": "Deal 15 damage.",
+   "f": true
   },
   "barracuda-dart": {
    "n": "Barracuda Dart",
@@ -587,7 +644,8 @@
    "r": "starter",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 8 damage twice."
+   "d": "Deal 8 damage twice.",
+   "f": true
   },
   "frigatebird-dive": {
    "n": "Frigatebird Dive",
@@ -597,7 +655,8 @@
    "r": "starter",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 12 damage. Chill 1."
+   "d": "Deal 12 damage. Chill 1.",
+   "f": true
   },
   "sea-turtle-shell": {
    "n": "Sea Turtle Shell",
@@ -606,7 +665,8 @@
    "t": "skl",
    "r": "starter",
    "b": "marine",
-   "d": "Gain 12 Block."
+   "d": "Gain 12 Block.",
+   "f": true
   },
   "tiger-shark-ambush": {
    "n": "Tiger Shark Ambush",
@@ -616,7 +676,8 @@
    "r": "starter",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 22 damage. Exposed 2."
+   "d": "Deal 22 damage. Exposed 2.",
+   "f": true
   },
   "puffin-fishing": {
    "n": "Puffin Fishing",
@@ -625,7 +686,8 @@
    "t": "skl",
    "r": "starter",
    "b": "marine",
-   "d": "Draw 1 card."
+   "d": "Draw 1 card.",
+   "f": true
   },
   "octopus-ink": {
    "n": "Octopus Ink",
@@ -634,7 +696,8 @@
    "t": "skl",
    "r": "signature",
    "b": "marine",
-   "d": "Gain 13 Block. ALL enemies Shaken 1."
+   "d": "Gain 13 Block. ALL enemies Shaken 1.",
+   "f": true
   },
   "swordfish-lunge": {
    "n": "Swordfish Lunge",
@@ -644,7 +707,8 @@
    "r": "common",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 19 damage."
+   "d": "Deal 19 damage.",
+   "f": true
   },
   "moray-snap": {
    "n": "Moray Eel Snap",
@@ -654,7 +718,8 @@
    "r": "common",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 10 damage. Exposed 2."
+   "d": "Deal 10 damage. Exposed 2.",
+   "f": true
   },
   "sardine-school": {
    "n": "Sardine School",
@@ -665,7 +730,8 @@
    "b": "marine",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 6 damage 3 times. Pack: 4 times."
+   "d": "Deal 6 damage 3 times. Pack: 4 times.",
+   "f": true
   },
   "mantis-shrimp": {
    "n": "Mantis Shrimp Punch",
@@ -675,7 +741,8 @@
    "r": "common",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 5 damage 4 times."
+   "d": "Deal 5 damage 4 times.",
+   "f": true
   },
   "clownfish-anemone": {
    "n": "Clownfish Anemone",
@@ -684,7 +751,8 @@
    "t": "skl",
    "r": "common",
    "b": "marine",
-   "d": "Gain 12 Block. Thorns 3 this turn."
+   "d": "Gain 12 Block. Thorns 3 this turn.",
+   "f": true
   },
   "seahorse-drift": {
    "n": "Seahorse Drift",
@@ -693,7 +761,8 @@
    "t": "skl",
    "r": "common",
    "b": "marine",
-   "d": "Gain 6 Block. Draw 1 card."
+   "d": "Gain 6 Block. Draw 1 card.",
+   "f": true
   },
   "pelican-scoop": {
    "n": "Pelican Scoop",
@@ -702,7 +771,8 @@
    "t": "skl",
    "r": "common",
    "b": "marine",
-   "d": "Gain 14 Block. Heal 4 HP."
+   "d": "Gain 14 Block. Heal 4 HP.",
+   "f": true
   },
   "beluga-chorus": {
    "n": "Beluga Chorus",
@@ -711,7 +781,8 @@
    "t": "skl",
    "r": "common",
    "b": "marine",
-   "d": "ALL enemies Shaken 2. Draw 1 card."
+   "d": "ALL enemies Shaken 2. Draw 1 card.",
+   "f": true
   },
   "hammerhead-slam": {
    "n": "Hammerhead Slam",
@@ -721,7 +792,8 @@
    "r": "uncommon",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 30 damage. Shaken 2."
+   "d": "Deal 30 damage. Shaken 2.",
+   "f": true
   },
   "sea-lion-rush": {
    "n": "Sea Lion Rush",
@@ -731,7 +803,8 @@
    "r": "uncommon",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 19 damage. Pounce: deal 12 more."
+   "d": "Deal 19 damage. Pounce: deal 12 more.",
+   "f": true
   },
   "manatee-graze": {
    "n": "Manatee Graze",
@@ -740,7 +813,8 @@
    "t": "skl",
    "r": "uncommon",
    "b": "marine",
-   "d": "Heal 10 HP. Draw 2 cards."
+   "d": "Heal 10 HP. Draw 2 cards.",
+   "f": true
   },
   "jellyfish-bloom": {
    "n": "Jellyfish Bloom",
@@ -749,7 +823,8 @@
    "t": "pwr",
    "r": "uncommon",
    "b": "marine",
-   "d": "At the start of each turn, deal 5 damage to ALL enemies."
+   "d": "At the start of each turn, deal 5 damage to ALL enemies.",
+   "f": true
   },
   "humpback-song": {
    "n": "Humpback Breach",
@@ -759,7 +834,8 @@
    "r": "uncommon",
    "b": "marine",
    "pack": 1,
-   "d": "Deal 15 damage to ALL enemies. Pack: deal 7 more."
+   "d": "Deal 15 damage to ALL enemies. Pack: deal 7 more.",
+   "f": true
   },
   "walrus-wall": {
    "n": "Walrus Wall",
@@ -768,7 +844,8 @@
    "t": "skl",
    "r": "uncommon",
    "b": "marine",
-   "d": "Gain 17 Block. Next turn, gain 12 Block."
+   "d": "Gain 17 Block. Next turn, gain 12 Block.",
+   "f": true
   },
   "manta-glide": {
    "n": "Manta Ray Glide",
@@ -777,7 +854,8 @@
    "t": "pwr",
    "r": "rare",
    "b": "marine",
-   "d": "Gain Ferocity 7."
+   "d": "Gain Ferocity 7.",
+   "f": true
   },
   "sperm-whale-dive": {
    "n": "Sperm Whale Dive",
@@ -787,7 +865,8 @@
    "r": "rare",
    "b": "marine",
    "tg": 1,
-   "d": "Deal 40 damage. Pounce: deal 20 more."
+   "d": "Deal 40 damage. Pounce: deal 20 more.",
+   "f": true
   },
   "parrotfish-reef": {
    "n": "Parrotfish Reef",
@@ -797,7 +876,8 @@
    "r": "rare",
    "b": "marine",
    "ex": 1,
-   "d": "Heal 18 HP. Gain 30 Block. Release."
+   "d": "Heal 18 HP. Gain 30 Block. Release.",
+   "f": true
   },
   "capybara-calm": {
    "n": "Capybara Calm",
@@ -806,7 +886,8 @@
    "t": "skl",
    "r": "common",
    "b": "rainforest",
-   "d": "Gain 12 Block. Heal 3 HP."
+   "d": "Gain 12 Block. Heal 3 HP.",
+   "f": true
   },
   "howler-call": {
    "n": "Howler Call",
@@ -815,7 +896,8 @@
    "t": "skl",
    "r": "common",
    "b": "rainforest",
-   "d": "ALL enemies Shaken 2. Draw 1 card."
+   "d": "ALL enemies Shaken 2. Draw 1 card.",
+   "f": true
   },
   "tapir-charge": {
    "n": "Tapir Charge",
@@ -825,7 +907,8 @@
    "r": "common",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 16 damage."
+   "d": "Deal 16 damage.",
+   "f": true
   },
   "poison-frog": {
    "n": "Poison Frog",
@@ -835,7 +918,8 @@
    "r": "common",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 8 damage. Exposed 2."
+   "d": "Deal 8 damage. Exposed 2.",
+   "f": true
   },
   "leafcutter-swarm": {
    "n": "Leafcutter Swarm",
@@ -846,7 +930,8 @@
    "b": "rainforest",
    "tg": 1,
    "pack": 1,
-   "d": "Deal 5 damage 3 times. Pack: 4 times."
+   "d": "Deal 5 damage 3 times. Pack: 4 times.",
+   "f": true
   },
   "macaw-flock": {
    "n": "Macaw Flock",
@@ -855,7 +940,8 @@
    "t": "skl",
    "r": "common",
    "b": "rainforest",
-   "d": "Gain 5 Block. Draw 1 card."
+   "d": "Gain 5 Block. Draw 1 card.",
+   "f": true
   },
   "piranha-frenzy": {
    "n": "Piranha Frenzy",
@@ -865,7 +951,8 @@
    "r": "common",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 4 damage 4 times."
+   "d": "Deal 4 damage 4 times.",
+   "f": true
   },
   "anaconda-squeeze": {
    "n": "Anaconda Squeeze",
@@ -875,7 +962,8 @@
    "r": "uncommon",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 24 damage. Shaken 2."
+   "d": "Deal 24 damage. Shaken 2.",
+   "f": true
   },
   "caiman-snap": {
    "n": "Caiman Snap",
@@ -885,7 +973,8 @@
    "r": "uncommon",
    "b": "rainforest",
    "tg": 1,
-   "d": "Deal 16 damage. Pounce: deal 10 more."
+   "d": "Deal 16 damage. Pounce: deal 10 more.",
+   "f": true
   },
   "river-dolphin": {
    "n": "River Dolphin",
@@ -894,7 +983,8 @@
    "t": "skl",
    "r": "uncommon",
    "b": "rainforest",
-   "d": "Heal 8 HP. Draw 2 cards."
+   "d": "Heal 8 HP. Draw 2 cards.",
+   "f": true
   },
   "morpho-swarm": {
    "n": "Morpho Swarm",
@@ -903,7 +993,8 @@
    "t": "pwr",
    "r": "uncommon",
    "b": "rainforest",
-   "d": "At the start of each turn, Chill ALL enemies 1."
+   "d": "At the start of each turn, Chill ALL enemies 1.",
+   "f": true
   },
   "coati-troop": {
    "n": "Coati Troop",
@@ -913,7 +1004,8 @@
    "r": "uncommon",
    "b": "rainforest",
    "pack": 1,
-   "d": "Deal 12 damage to ALL enemies. Pack: deal 6 more."
+   "d": "Deal 12 damage to ALL enemies. Pack: deal 6 more.",
+   "f": true
   },
   "tamandua-dig": {
    "n": "Tamandua Dig",
@@ -922,7 +1014,8 @@
    "t": "skl",
    "r": "uncommon",
    "b": "rainforest",
-   "d": "Gain 14 Block. Next turn, gain 10 Block."
+   "d": "Gain 14 Block. Next turn, gain 10 Block.",
+   "f": true
   },
   "giant-otter": {
    "n": "Giant Otter Family",
@@ -931,7 +1024,8 @@
    "t": "pwr",
    "r": "rare",
    "b": "rainforest",
-   "d": "Gain Ferocity 6."
+   "d": "Gain Ferocity 6.",
+   "f": true
   },
   "electric-eel": {
    "n": "Electric Eel",
@@ -940,7 +1034,8 @@
    "t": "atk",
    "r": "rare",
    "b": "rainforest",
-   "d": "Deal 14 damage to ALL enemies twice."
+   "d": "Deal 14 damage to ALL enemies twice.",
+   "f": true
   },
   "kinkajou-feast": {
    "n": "Kinkajou Feast",
@@ -950,7 +1045,8 @@
    "r": "rare",
    "b": "rainforest",
    "ex": 1,
-   "d": "Heal 15 HP. Gain 20 Block. Release."
+   "d": "Heal 15 HP. Gain 20 Block. Release.",
+   "f": true
   },
   "smog": {
    "n": "Smog",
@@ -963,292 +1059,381 @@
  },
  "UP": {
   "husky-bite": {
-   "d": "Deal 9 damage."
+   "d": "Deal 9 damage.",
+   "f": true
   },
   "ermine-flurry": {
-   "d": "Deal 4 damage twice."
+   "d": "Deal 4 damage twice.",
+   "f": true
   },
   "goshawk-dive": {
-   "d": "Deal 7 damage. Chill 2."
+   "d": "Deal 7 damage. Chill 2.",
+   "f": true
   },
   "lemming-burrow": {
-   "d": "Gain 8 Block."
+   "d": "Gain 8 Block.",
+   "f": true
   },
   "marten-ambush": {
-   "d": "Deal 12 damage. Exposed 2."
+   "d": "Deal 12 damage. Exposed 2.",
+   "f": true
   },
   "jay-cache": {
-   "d": "Draw 2 cards."
+   "d": "Draw 2 cards.",
+   "f": true
   },
   "beaver-dam": {
-   "d": "Gain 9 Block. Next turn, gain 5 Block."
+   "d": "Gain 9 Block. Next turn, gain 5 Block.",
+   "f": true
   },
   "wolf-bite": {
-   "d": "Deal 7 damage. Pack: deal 4 more."
+   "d": "Deal 7 damage. Pack: deal 4 more.",
+   "f": true
   },
   "fox-trail": {
-   "d": "Deal 6 damage. Pack: draw 1 card."
+   "d": "Deal 6 damage. Pack: draw 1 card.",
+   "f": true
   },
   "muskox-circle": {
-   "d": "Gain 8 Block. Pack: gain 5 more Block."
+   "d": "Gain 8 Block. Pack: gain 5 more Block.",
+   "f": true
   },
   "elk-stampede": {
-   "d": "Deal 8 damage to ALL enemies. Pack: deal 4 more."
+   "d": "Deal 8 damage to ALL enemies. Pack: deal 4 more.",
+   "f": true
   },
   "hare-dash": {
-   "d": "Gain 5 Block. Draw 1 card."
+   "d": "Gain 5 Block. Draw 1 card.",
+   "f": true
   },
   "ravens-trick": {
-   "d": "Chill 2. Draw 2 cards."
+   "d": "Chill 2. Draw 2 cards.",
+   "f": true
   },
   "porcupine-quills": {
-   "d": "Gain 8 Block. Thorns 4 this turn."
+   "d": "Gain 8 Block. Thorns 4 this turn.",
+   "f": true
   },
   "lynx-pounce": {
-   "d": "Deal 9 damage. Pounce: deal 6 more."
+   "d": "Deal 9 damage. Pounce: deal 6 more.",
+   "f": true
   },
   "moose-charge": {
-   "d": "Deal 18 damage. Exposed 2."
+   "d": "Deal 18 damage. Exposed 2.",
+   "f": true
   },
   "silent-owl": {
-   "d": "Deal 10 damage. Ignores Block."
+   "d": "Deal 10 damage. Ignores Block.",
+   "f": true
   },
   "wolverine-fury": {
-   "d": "Deal 5 damage twice. Below half HP: three times."
+   "d": "Deal 5 damage twice. Below half HP: three times.",
+   "f": true
   },
   "howl-at-the-moon": {
    "c": 0
   },
   "grizzly-maul": {
-   "d": "Deal 30 damage. Chill 2."
+   "d": "Deal 30 damage. Chill 2.",
+   "f": true
   },
   "hibernate": {
-   "d": "Heal 14 HP. Gain 16 Block. End your turn. Release."
+   "d": "Heal 14 HP. Gain 16 Block. End your turn. Release.",
+   "f": true
   },
   "caribou-migration": {
    "c": 1
   },
   "wood-bison": {
-   "d": "Gain 14 Block. Pack: gain 6 more Block."
+   "d": "Gain 14 Block. Pack: gain 6 more Block.",
+   "f": true
   },
   "loon-call": {
-   "d": "Chill ALL enemies 2. Draw 1 card."
+   "d": "Chill ALL enemies 2. Draw 1 card.",
+   "f": true
   },
   "red-squirrel": {
-   "d": "Gain 6 Block. Next turn, gain 1 Energy."
+   "d": "Gain 6 Block. Next turn, gain 1 Energy.",
+   "f": true
   },
   "otter-slide": {
-   "d": "Deal 8 damage. Draw 1 card."
+   "d": "Deal 8 damage. Draw 1 card.",
+   "f": true
   },
   "jackal-bite": {
-   "d": "Deal 13 damage."
+   "d": "Deal 13 damage.",
+   "f": true
   },
   "orca-bite": {
-   "d": "Deal 21 damage."
+   "d": "Deal 21 damage.",
+   "f": true
   },
   "barracuda-dart": {
-   "d": "Deal 11 damage twice."
+   "d": "Deal 11 damage twice.",
+   "f": true
   },
   "frigatebird-dive": {
-   "d": "Deal 17 damage. Chill 2."
+   "d": "Deal 17 damage. Chill 2.",
+   "f": true
   },
   "sea-turtle-shell": {
-   "d": "Gain 18 Block."
+   "d": "Gain 18 Block.",
+   "f": true
   },
   "tiger-shark-ambush": {
-   "d": "Deal 30 damage. Exposed 2."
+   "d": "Deal 30 damage. Exposed 2.",
+   "f": true
   },
   "puffin-fishing": {
-   "d": "Draw 2 cards."
+   "d": "Draw 2 cards.",
+   "f": true
   },
   "octopus-ink": {
-   "d": "Gain 18 Block. ALL enemies Shaken 2."
+   "d": "Gain 18 Block. ALL enemies Shaken 2.",
+   "f": true
   },
   "swordfish-lunge": {
-   "d": "Deal 26 damage."
+   "d": "Deal 26 damage.",
+   "f": true
   },
   "moray-snap": {
-   "d": "Deal 15 damage. Exposed 3."
+   "d": "Deal 15 damage. Exposed 3.",
+   "f": true
   },
   "sardine-school": {
-   "d": "Deal 8 damage 3 times. Pack: 4 times."
+   "d": "Deal 8 damage 3 times. Pack: 4 times.",
+   "f": true
   },
   "mantis-shrimp": {
-   "d": "Deal 7 damage 4 times."
+   "d": "Deal 7 damage 4 times.",
+   "f": true
   },
   "clownfish-anemone": {
-   "d": "Gain 16 Block. Thorns 5 this turn."
+   "d": "Gain 16 Block. Thorns 5 this turn.",
+   "f": true
   },
   "seahorse-drift": {
-   "d": "Gain 10 Block. Draw 1 card."
+   "d": "Gain 10 Block. Draw 1 card.",
+   "f": true
   },
   "pelican-scoop": {
-   "d": "Gain 19 Block. Heal 6 HP."
+   "d": "Gain 19 Block. Heal 6 HP.",
+   "f": true
   },
   "beluga-chorus": {
    "c": 0
   },
   "hammerhead-slam": {
-   "d": "Deal 40 damage. Shaken 3."
+   "d": "Deal 40 damage. Shaken 3.",
+   "f": true
   },
   "sea-lion-rush": {
-   "d": "Deal 26 damage. Pounce: deal 16 more."
+   "d": "Deal 26 damage. Pounce: deal 16 more.",
+   "f": true
   },
   "manatee-graze": {
-   "d": "Heal 15 HP. Draw 2 cards."
+   "d": "Heal 15 HP. Draw 2 cards.",
+   "f": true
   },
   "jellyfish-bloom": {
-   "d": "At the start of each turn, deal 8 damage to ALL enemies."
+   "d": "At the start of each turn, deal 8 damage to ALL enemies.",
+   "f": true
   },
   "humpback-song": {
-   "d": "Deal 20 damage to ALL enemies. Pack: deal 10 more."
+   "d": "Deal 20 damage to ALL enemies. Pack: deal 10 more.",
+   "f": true
   },
   "walrus-wall": {
-   "d": "Gain 22 Block. Next turn, gain 16 Block."
+   "d": "Gain 22 Block. Next turn, gain 16 Block.",
+   "f": true
   },
   "manta-glide": {
-   "d": "Gain Ferocity 10."
+   "d": "Gain Ferocity 10.",
+   "f": true
   },
   "sperm-whale-dive": {
    "c": 2
   },
   "parrotfish-reef": {
-   "d": "Heal 24 HP. Gain 38 Block. Release."
+   "d": "Heal 24 HP. Gain 38 Block. Release.",
+   "f": true
   },
   "ocelot-swipe": {
-   "d": "Deal 17 damage."
+   "d": "Deal 17 damage.",
+   "f": true
   },
   "dart-frog-double": {
-   "d": "Deal 9 damage twice."
+   "d": "Deal 9 damage twice.",
+   "f": true
   },
   "harpy-dive": {
-   "d": "Deal 14 damage. Chill 2."
+   "d": "Deal 14 damage. Chill 2.",
+   "f": true
   },
   "armadillo-curl": {
-   "d": "Gain 15 Block."
+   "d": "Gain 15 Block.",
+   "f": true
   },
   "jaguar-ambush": {
-   "d": "Deal 24 damage. Exposed 2."
+   "d": "Deal 24 damage. Exposed 2.",
+   "f": true
   },
   "toucan-forage": {
-   "d": "Draw 2 cards."
+   "d": "Draw 2 cards.",
+   "f": true
   },
   "sloth-hang": {
-   "d": "Gain 16 Block. Next turn, gain 12 Block."
+   "d": "Gain 16 Block. Next turn, gain 12 Block.",
+   "f": true
   },
   "capybara-calm": {
-   "d": "Gain 16 Block. Heal 5 HP."
+   "d": "Gain 16 Block. Heal 5 HP.",
+   "f": true
   },
   "howler-call": {
    "c": 0
   },
   "tapir-charge": {
-   "d": "Deal 22 damage."
+   "d": "Deal 22 damage.",
+   "f": true
   },
   "poison-frog": {
-   "d": "Deal 12 damage. Exposed 3."
+   "d": "Deal 12 damage. Exposed 3.",
+   "f": true
   },
   "leafcutter-swarm": {
-   "d": "Deal 7 damage 3 times. Pack: 4 times."
+   "d": "Deal 7 damage 3 times. Pack: 4 times.",
+   "f": true
   },
   "macaw-flock": {
-   "d": "Gain 9 Block. Draw 1 card."
+   "d": "Gain 9 Block. Draw 1 card.",
+   "f": true
   },
   "piranha-frenzy": {
-   "d": "Deal 6 damage 4 times."
+   "d": "Deal 6 damage 4 times.",
+   "f": true
   },
   "anaconda-squeeze": {
-   "d": "Deal 32 damage. Shaken 3."
+   "d": "Deal 32 damage. Shaken 3.",
+   "f": true
   },
   "caiman-snap": {
-   "d": "Deal 22 damage. Pounce: deal 14 more."
+   "d": "Deal 22 damage. Pounce: deal 14 more.",
+   "f": true
   },
   "river-dolphin": {
-   "d": "Heal 12 HP. Draw 2 cards."
+   "d": "Heal 12 HP. Draw 2 cards.",
+   "f": true
   },
   "morpho-swarm": {
    "c": 0
   },
   "coati-troop": {
-   "d": "Deal 16 damage to ALL enemies. Pack: deal 8 more."
+   "d": "Deal 16 damage to ALL enemies. Pack: deal 8 more.",
+   "f": true
   },
   "tamandua-dig": {
-   "d": "Gain 18 Block. Next turn, gain 14 Block."
+   "d": "Gain 18 Block. Next turn, gain 14 Block.",
+   "f": true
   },
   "giant-otter": {
-   "d": "Gain Ferocity 8."
+   "d": "Gain Ferocity 8.",
+   "f": true
   },
   "electric-eel": {
-   "d": "Deal 18 damage to ALL enemies twice."
+   "d": "Deal 18 damage to ALL enemies twice.",
+   "f": true
   },
   "kinkajou-feast": {
-   "d": "Heal 20 HP. Gain 26 Block. Release."
+   "d": "Heal 20 HP. Gain 26 Block. Release.",
+   "f": true
   },
   "mongoose-strike": {
-   "d": "Deal 7 damage twice."
+   "d": "Deal 7 damage twice.",
+   "f": true
   },
   "secretary-kick": {
-   "d": "Deal 11 damage. Shaken 2."
+   "d": "Deal 11 damage. Shaken 2.",
+   "f": true
   },
   "tortoise-shell": {
-   "d": "Gain 12 Block."
+   "d": "Gain 12 Block.",
+   "f": true
   },
   "leopard-ambush": {
-   "d": "Deal 18 damage. Exposed 2."
+   "d": "Deal 18 damage. Exposed 2.",
+   "f": true
   },
   "weaver-nest": {
-   "d": "Draw 2 cards."
+   "d": "Draw 2 cards.",
+   "f": true
   },
   "aardvark-dig": {
-   "d": "Gain 12 Block. Next turn, gain 9 Block."
+   "d": "Gain 12 Block. Next turn, gain 9 Block.",
+   "f": true
   },
   "zebra-dazzle": {
-   "d": "Gain 11 Block. Shaken 2."
+   "d": "Gain 11 Block. Shaken 2.",
+   "f": true
   },
   "meerkat-lookout": {
-   "d": "Gain 6 Block. Draw 1 card."
+   "d": "Gain 6 Block. Draw 1 card.",
+   "f": true
   },
   "wild-dog-pack": {
-   "d": "Deal 9 damage. Pack: deal it twice."
+   "d": "Deal 9 damage. Pack: deal it twice.",
+   "f": true
   },
   "impala-leap": {
-   "d": "Gain 15 Block. Pounce: draw 1 card."
+   "d": "Gain 15 Block. Pounce: draw 1 card.",
+   "f": true
   },
   "warthog-charge": {
-   "d": "Deal 17 damage."
+   "d": "Deal 17 damage.",
+   "f": true
   },
   "vulture-circle": {
-   "d": "Deal 9 damage. If the enemy is below half HP, deal 15 more."
+   "d": "Deal 9 damage. If the enemy is below half HP, deal 15 more.",
+   "f": true
   },
   "honey-badger": {
-   "d": "Deal 12 damage. Exposed 2."
+   "d": "Deal 12 damage. Exposed 2.",
+   "f": true
   },
   "cheetah-sprint": {
-   "d": "Deal 18 damage. Pounce: deal 12 more."
+   "d": "Deal 18 damage. Pounce: deal 12 more.",
+   "f": true
   },
   "elephant-stomp": {
-   "d": "Deal 21 damage to ALL enemies."
+   "d": "Deal 21 damage to ALL enemies.",
+   "f": true
   },
   "rhino-charge": {
-   "d": "Gain 17 Block. Deal 20 damage."
+   "d": "Gain 17 Block. Deal 20 damage.",
+   "f": true
   },
   "giraffe-watch": {
    "c": 0
   },
   "hyena-cackle": {
-   "d": "ALL enemies Shaken 2 and Exposed 1. Pack: Exposed 2 instead."
+   "d": "ALL enemies Shaken 2 and Exposed 1. Pack: Exposed 2 instead.",
+   "f": true
   },
   "oxpecker-pals": {
-   "d": "Heal 9 HP. Gain 12 Block."
+   "d": "Heal 9 HP. Gain 12 Block.",
+   "f": true
   },
   "lion-pride": {
-   "d": "Gain Ferocity 6."
+   "d": "Gain Ferocity 6.",
+   "f": true
   },
   "great-migration": {
-   "d": "Deal 9 damage to a random enemy 6 times."
+   "d": "Deal 9 damage to a random enemy 6 times.",
+   "f": true
   },
   "hippo-rage": {
-   "d": "Deal 42 damage. Lose 4 HP."
+   "d": "Deal 42 damage. Lose 4 HP.",
+   "f": true
   }
  },
  "CHARMS": {
@@ -3074,7 +3259,8 @@
   },
   {
    "t": "Tap Husky Bite to pick it up, then tap the Chainsaw Bot to bite it.",
-   "hl": "#hand"
+   "hl": "#hand",
+   "wait": true
   },
   {
    "t": "See the icon above the bot? That is its intent: what it will do on its next turn. It is about to attack.",
@@ -3082,11 +3268,13 @@
   },
   {
    "t": "Now play Lemming Burrow: tap it, then tap it again. It gives Block, which soaks up damage until your next turn.",
-   "hl": "#hand"
+   "hl": "#hand",
+   "wait": true
   },
   {
    "t": "You have 1 Energy left. Play Goshawk Dive on the bot, then tap End Turn.",
-   "hl": "#end"
+   "hl": "#end",
+   "wait": true
   },
   {
    "t": "Your Block absorbed the hit! Block wears off at the start of your turn, so gain it when an attack is coming."
@@ -3097,7 +3285,8 @@
   },
   {
    "t": "Canada Jay Cache costs 0 and draws a card. Now finish the bot off!",
-   "hl": "#hand"
+   "hl": "#hand",
+   "wait": true
   }
  ],
  "ART": [

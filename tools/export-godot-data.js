@@ -95,7 +95,7 @@ function val(n) {
     case 'Literal': return n.value;
     case 'ArrayExpression': return n.elements.filter(e => !e.type.includes('Function')).map(val);
     case 'ArrowFunctionExpression': return null;
-    case 'ObjectExpression': { const o = {}; for (const p of n.properties) { const k = p.key.type === 'Identifier' ? p.key.name : p.key.value; if (p.value.type.includes('Function')) continue; o[k] = val(p.value); } return o; }
+    case 'ObjectExpression': { const o = {}; for (const p of n.properties) { const k = p.key.type === 'Identifier' ? p.key.name : p.key.value; o[k] = p.value.type.includes('Function') ? true : val(p.value); } return o; }
     case 'Identifier': if (decl[n.name]) return val(decl[n.name]); throw new Error('ident ' + n.name);
     case 'UnaryExpression': if (n.operator === '-') return -val(n.argument); break;
     case 'TemplateLiteral': if (!n.expressions.length) return n.quasis[0].value.cooked; break;

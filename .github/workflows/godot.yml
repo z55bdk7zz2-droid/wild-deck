@@ -33,6 +33,31 @@ jobs:
           SIM_RUNS=15 timeout 900 ./godot-bin --headless --path godot res://tests/tests.tscn 2>&1 | tee test.log
           if grep -E "SCRIPT ERROR|Parse Error|FAIL:|no effect for card" test.log; then exit 1; fi
 
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot-bin
+      - name: Import project
+        run: timeout 600 ./godot-bin --headless --path godot --import 2>&1 | tail -5 || true
+      - name: UI smoke test with screenshots
+        run: |
+          set -o pipefail
+          mkdir -p shots
+          SHOT_DIR=$PWD/shots timeout 600 xvfb-run -a -s "-screen 0 1080x1920x24" ./godot-bin --path godot --rendering-method gl_compatibility --rendering-driver opengl3 res://tests/ui_smoke.tscn 2>&1 | tee ui.log
+          ls shots
+          if grep -E "SCRIPT ERROR|Parse Error" ui.log; then exit 1; fi
+          grep -q "UI SMOKE DONE" ui.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+
   android:
     needs: test
     runs-on: ubuntu-latest
