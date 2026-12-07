@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Wild Deck: Boreal Forest</title>
+<link rel="icon" href="art/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm storybook card game, matching Carlos's ChatGPT mockups
+   IDEA: a snowy taiga clearing at golden hour, framed by carved wood and parchment
+   PICTURE: painted card art in parchment frames, layered pines and snow behind the fight
+   COLOUR and TYPE: sunset gold sky, pine green, snow white, parchment cards; Lilita One + Nunito
+   LAYOUT: top bar, battlefield, controls, fanned hand; works portrait and landscape */
+:root{--cw:clamp(80px,min(22vw,18vh),150px);--ink:#2a1d12;--parch:#f8ecd0;--parch2:#ead6a8;--wood:#6b4423;--wood2:#3b2412;--atk:#b8402c;--skl:#2f7f9e;--pwr:#8c5bb8;--cur:#5b5e66;color-scheme:light;font-family:Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2b22;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "field field field" "msg msg msg" "ctrl ctrl ctrl" "hand hand hand";grid-template-rows:auto minmax(0,1fr) auto auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#scene{position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(30,20,10,.55)),var(--bgimg,url(art/boreal-battle.jpg)) center 72%/cover,#c9a46a}
+#app>:not(#scene){position:relative;z-index:1}
+/* top bar */
+#top{grid-area:top;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.pill{display:flex;align-items:center;gap:6px;background:linear-gradient(#fff6de,#ead09a);border:3px solid var(--wood);border-radius:999px;padding:3px 14px 3px 3px;font:19px 'Lilita One',sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--wood2),inset 0 2px 0 #fff8;white-space:nowrap}
+.portrait{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#bfe3f2,#6fb2c9);border:3px solid #c9963f;box-shadow:0 0 0 2px var(--wood);display:grid;place-items:center;font-size:26px;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.hearts{color:#d9362b;font-size:16px;letter-spacing:-2px;text-shadow:0 1px 0 #6d1209}
+#route{display:flex;align-items:center;margin-left:auto}
+.node{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff6de,#dcc08a);border:3px solid var(--wood);color:#7a5a35;box-shadow:0 2px 0 var(--wood2)}
+.node.fight{color:#b3341f}.node.elite{color:#fff;background:radial-gradient(circle at 50% 35%,#e0533f,#9a2416)}.node.rest{color:#3d6b35}.node.boss{width:36px;height:36px;background:radial-gradient(circle at 50% 35%,#5a2a20,#2a100c);color:#ff6a4d;box-shadow:0 0 10px #ff4a2d88,0 2px 0 var(--wood2)}
+.node.done{opacity:.45}.node.now{box-shadow:0 0 0 3px #ffd34d,0 0 14px #ffd34d}
+.link{width:8px;height:4px;background:repeating-linear-gradient(90deg,#f8ecd0 0 3px,transparent 3px 5px)}
+.ib{width:46px;height:46px;border-radius:12px;border:3px solid var(--wood);background:linear-gradient(#fff6de,#ead09a);font:18px 'Lilita One',sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--wood2);display:grid;place-items:center;padding:0;line-height:1;flex:none}
+.ib small{font:900 10px Nunito,sans-serif}
+/* battlefield */
+#field{grid-area:field;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:6px 3vw 1.5vh}
+#foes{display:flex;gap:min(3vw,28px);align-items:flex-end}
+.unit{display:flex;flex-direction:column;align-items:center;gap:3px;width:clamp(96px,min(28vw,25vh),200px);position:relative}
+.sprite{height:clamp(74px,min(24vw,21vh),180px);display:flex;align-items:flex-end;justify-content:center;font-size:clamp(50px,min(14vw,13vh),112px);line-height:1;filter:drop-shadow(0 8px 5px rgba(20,30,40,.35));transform-origin:50% 100%}
+.sprite img{height:100%;width:auto;max-width:118%;object-fit:contain;object-position:50% 100%}
+.big-u .sprite{height:clamp(110px,min(44vw,27vh),250px)}.big-u{width:clamp(150px,min(48vw,34vh),290px)}
+.plat{width:84%;height:14px;border-radius:50%;background:radial-gradient(rgba(30,40,50,.45),transparent 70%);margin-top:-10px}
+.bar{position:relative;width:100%;height:20px;background:#2a1a10;border:2px solid #120a05;border-radius:10px;box-shadow:0 2px 0 #0006}
+.bar i{position:absolute;left:1px;top:1px;bottom:1px;background:linear-gradient(#f0614a,#b52a1a 60%,#8c1c10);border-radius:8px;transition:width .3s}
+.bar.blocked i{background:linear-gradient(#8fd0f0,#2f7fb0 60%,#1f5a85)}
+.bar span{position:relative;display:block;text-align:center;font:13px/16px 'Lilita One',sans-serif;color:#fff;text-shadow:0 1px 0 #000}
+.blk{position:absolute;left:-15px;top:50%;transform:translateY(-50%);width:30px;height:32px;background:linear-gradient(#5aa6d6,#1f5a85);color:#fff;font:15px/30px 'Lilita One',sans-serif;text-align:center;clip-path:polygon(50% 0,100% 15%,100% 62%,50% 100%,0 62%,0 15%);text-shadow:0 1px 0 #0008}
+.st{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;min-height:20px}
+.st span{font:900 12px/16px Nunito,sans-serif;padding:1px 6px;border-radius:6px;color:#fff;background:#555;white-space:nowrap;box-shadow:0 1px 0 #0006}
+.s-fer{background:#c4452f!important}.s-shk{background:#7a7d3a!important}.s-exp{background:#a0527a!important}.s-chill{background:#3a8fc4!important}.s-sting{background:#8a4fc4!important}.s-thorns{background:#6b5a2e!important}.s-dam{background:#8a6a3a!important}.s-howl{background:#5a6f8f!important}.s-mig{background:#8c5bb8!important}
+.nm{font:14px/1.1 'Lilita One',sans-serif;color:#fff;text-shadow:0 2px 3px #000c,0 0 6px #0008;text-align:center}
+.intent{min-height:30px;display:flex;gap:6px;align-items:center;background:linear-gradient(#fff6de,#ead09a);border:2px solid var(--wood);border-radius:10px;padding:2px 8px;font:16px 'Lilita One',sans-serif;color:var(--ink);visibility:hidden;position:relative;box-shadow:0 2px 0 var(--wood2)}
+.intent::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--wood);border-bottom:0}
+.foe .intent{visibility:visible}
+.hero .intent{visibility:visible;background:none;border:0;box-shadow:none}
+.hero .intent::after{border-width:10px 9px 0;border-top-color:#7bd04a;bottom:6px;margin-left:-9px;filter:drop-shadow(0 1px 0 #2a5a10)}
+.intent span{display:flex;align-items:center;gap:2px}
+.ia{color:#a8281a}.ibk{color:#2f6f9e}.iu{color:#c4452f}.id{color:#7a3a8a}.ism{color:#4a4d55}
+.foe{cursor:pointer;transition:opacity .6s,transform .6s}
+.foe.dead{opacity:0;transform:scale(.5) translateY(30px);pointer-events:none}
+.foe.target .sprite{animation:pulse .9s infinite}
+.foe.target .plat{background:radial-gradient(rgba(255,90,40,.75),transparent 70%)}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.hit .sprite{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-9px) rotate(-5deg)}50%{transform:translateX(8px) rotate(4deg)}80%{transform:translateX(-3px)}}
+.lunge .sprite{animation:lunge .4s}
+@keyframes lunge{40%{transform:translateX(-38px) scale(1.08)}}
+/* controls */
+#ctrl{grid-area:ctrl;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 4px}
+.cl,.cr{position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+.orb{flex:none;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#ffe9a0,#f5a623 55%,#b0650a);border:4px solid #5a3510;display:grid;place-items:center;font:21px/1 'Lilita One',sans-serif;color:#4a2a05;box-shadow:0 4px 0 var(--wood2),0 0 0 3px #e6b45a,0 0 16px #ffb54a88;text-shadow:0 1px 0 #ffe9a088}
+.pileb{position:relative;width:46px;height:58px;padding:0;border:0;background:none;flex:none}
+.pileb i{position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,#c98a4a,#8a5226);border:3px solid #f8ecd0;box-shadow:0 2px 4px #0007;display:grid;place-items:center;color:#f8ecd0}
+.pileb i:nth-child(1){transform:translate(-5px,3px) rotate(-8deg)}.pileb i:nth-child(2){transform:translate(-2px,1px) rotate(-3deg)}
+.pileb.disc i{background:linear-gradient(135deg,#7a8a96,#46525c)}
+.pileb b{position:absolute;right:-8px;bottom:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--wood2);color:#fff6de;font:15px/22px 'Lilita One',sans-serif;border:2px solid #e6b45a;padding:0 4px}
+#coach{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;width:min(92vw,440px);background:#fff6de;color:#3a2410;border:3px solid #c9452f;border-radius:16px;padding:12px 14px 10px;box-shadow:0 8px 24px #0008;font:700 15px/1.35 Nunito,sans-serif;text-align:left}#coach b.step{display:block;font-size:12px;color:#c9452f;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}#coach .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}#coach .row button{font:900 14px Nunito,sans-serif;border:0;border-radius:10px;padding:7px 14px;cursor:pointer}#coach .nx{background:#c9452f;color:#fff}#coach .sk{background:none;color:#8a6a4a;text-decoration:underline}#coach .wt{font-size:13px;color:#6f9e4c}
+.tut-hl{outline:4px solid #ffd54a!important;outline-offset:3px;border-radius:12px;animation:tutpulse 1s ease-in-out infinite}@keyframes tutpulse{50%{outline-color:#ff8a3a}}
+#msg{grid-area:msg;min-height:24px;padding:0 12px 6px;text-align:center;font:900 15px/1.25 Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000a}
+#end{flex:none;font:21px 'Lilita One',sans-serif;color:#fff6de;background:linear-gradient(#5a8a50,#2b4a28);border:0;padding:12px 26px;min-height:54px;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);box-shadow:inset 0 0 0 3px #c9a76a;text-shadow:0 2px 0 #1a2c18}
+#end:disabled{filter:grayscale(.8);opacity:.6;cursor:default}
+/* hand and cards */
+#hand{grid-area:hand;display:flex;justify-content:center;align-items:flex-end;height:calc(var(--cw)*1.5 + 36px);padding:0 8px 22px}
+.card{flex:none;width:var(--cw);height:calc(var(--cw)*1.5);margin:0 var(--ov,-6px);position:relative;background:linear-gradient(var(--parch),var(--parch2));border-radius:11px;border:3px solid #8a6a3e;box-shadow:0 5px 12px rgba(0,0,0,.5),inset 0 0 0 2px #fff6;display:flex;flex-direction:column;align-items:center;padding:.3em .3em .25em;transition:transform .18s;cursor:pointer;font-size:max(11px,calc(var(--cw)*.1));color:var(--ink);text-align:center;transform-origin:50% 100%}
+.card.atk{border-color:#a3402c}.card.skl{border-color:#2f7090}.card.pwr{border-color:#7a4fa3}.card.cur{border-color:#44474e;background:linear-gradient(#b8bcc4,#8a8f98)}
+.card .cost{position:absolute;left:-.75em;top:-.75em;width:2.3em;height:2.3em;border-radius:50%;background:radial-gradient(circle at 40% 32%,#ffe9a0,#f5a623 55%,#b0650a);border:2px solid #5a3510;font:1.2em/1.75em 'Lilita One',sans-serif;color:#3a2004;z-index:2;box-shadow:0 2px 0 #0005}
+.cn{width:100%;font:1.02em/1.02 'Lilita One',sans-serif;min-height:2.25em;display:grid;place-items:center;padding:0 .4em 0 1.55em;color:#3a2410;text-wrap:balance;overflow-wrap:anywhere}
+.art{width:100%;aspect-ratio:1/.74;flex:none;border-radius:7px;background:linear-gradient(#cfe0e8,#8fb0a0);display:grid;place-items:center;font-size:2.6em;border:2px solid #6b4a28;overflow:hidden;position:relative}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.r-uncommon .art{border-color:#2f7fb0}.r-rare .art{border-color:#d9a628;box-shadow:0 0 0 1px #fff3b0}
+.tx{flex:1;display:flex;align-items:center;justify-content:center;font:800 .9em/1.12 Nunito,sans-serif;padding:.15em .1em}
+.long .tx{font-size:.8em}.long .art{aspect-ratio:1/.62}
+.tx b{font-weight:900;color:#8a3a12}
+.ty{font:900 .68em Nunito,sans-serif;color:#fff;background:#7a5a35;border-radius:4px;padding:0 .5em;letter-spacing:.02em}
+.atk .ty{background:var(--atk)}.skl .ty{background:var(--skl)}.pwr .ty{background:var(--pwr)}.cur .ty{background:var(--cur)}
+#hand .card.ok{box-shadow:0 0 0 2px #e8fbff,0 0 16px 5px #5fd0ff,0 5px 12px rgba(0,0,0,.5)}
+#hand .card.no{filter:saturate(.35) brightness(.82)}
+#hand .card.sel{transform:translateY(-30px) scale(1.14)!important;z-index:5;box-shadow:0 0 0 3px #ffd34d,0 0 22px 7px #ffd34d}
+.card.in{animation:deal .38s backwards}
+@keyframes deal{from{transform:translate(-45vw,40px) rotate(-25deg) scale(.4);opacity:0}}
+/* effects */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:15}
+.num{position:absolute;font:30px 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:1.5px #5a1408;animation:rise 1s backwards;transform:translate(-50%,-30px);opacity:0;white-space:nowrap}
+.num.b{color:#bfe6ff;-webkit-text-stroke-color:#123a5a}.num.h{color:#9cf59c;-webkit-text-stroke-color:#1f4010}.num.s{font-size:18px;color:#ffe9a8;-webkit-text-stroke-color:#4a2a05}.num.c{color:#d8f4ff;-webkit-text-stroke-color:#1a4a6a;font-size:20px}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-55px)}}
+.fly{position:fixed;margin:0!important;animation:fly .45s forwards;z-index:16}
+@keyframes fly{to{transform:translateY(-140px) scale(.7);opacity:0}}
+#banner{position:fixed;left:0;right:0;top:36%;text-align:center;font:clamp(34px,9vw,60px) 'Lilita One',sans-serif;color:#fff6de;-webkit-text-stroke:2px var(--wood2);text-shadow:0 4px 0 var(--wood2);pointer-events:none;z-index:14;opacity:0}
+#banner.go{animation:ban 1.1s}
+@keyframes ban{0%{opacity:0;transform:scale(.7)}20%,70%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.snow{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 70% 10%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 45% 60%,#fffd 50%,transparent 51%),radial-gradient(2px 2px at 85% 45%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 10% 80%,#fffc 50%,transparent 51%);background-size:300px 300px;animation:snow 14s linear infinite;opacity:.7}
+@keyframes snow{to{background-position:60px 300px,-40px 300px,30px 300px,-20px 300px,50px 300px}}
+/* overlay screens */
+#ov{position:fixed;inset:0;z-index:20;background:rgba(20,26,24,.8);display:grid;place-items:center;padding:20px;overflow:auto}
+#ov[hidden]{display:none}
+.panel{background:linear-gradient(var(--parch),var(--parch2));border:4px solid var(--wood);border-radius:18px;padding:22px clamp(14px,4vw,28px);max-width:780px;width:100%;text-align:center;color:var(--ink);box-shadow:0 10px 0 var(--wood2),inset 0 0 0 3px #fff6;font-size:16px;line-height:1.5}
+.panel h1{font:clamp(40px,9vw,58px)/1.05 'Lilita One',sans-serif;margin:0;color:#2f4f2b}
+.panel h2{font:28px/1.1 'Lilita One',sans-serif;margin:0 0 6px;color:#2f4f2b}
+.panel p{margin:8px auto;max-width:56ch}
+.logo{display:block;width:min(360px,78vw,44vh);height:auto;margin:-86px auto 4px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+#ov:has(.logo){padding-top:96px}
+.sub{font:22px 'Lilita One',sans-serif;color:#7a5a35}
+.big{font-size:80px;line-height:1.1;margin:6px 0}
+.hero-art{display:flex;justify-content:center;gap:10px;margin:14px 0 10px}.hero-art+.note{margin-top:30px}
+.hero-art .card{--cw:clamp(98px,27vw,132px);margin:0;cursor:default}
+.hero-art .card:nth-child(1){transform:rotate(-8deg) translateY(8px)}.hero-art .card:nth-child(3){transform:rotate(8deg) translateY(8px)}
+.note{font-size:13px;color:#6b5236}
+.btn{font:20px 'Lilita One',sans-serif;color:#fff6de;background:linear-gradient(#5a8a50,#2f4f2b);border:3px solid #c9a76a;border-radius:14px;padding:10px 22px;min-height:50px;box-shadow:0 4px 0 #1a2c18;margin:6px}
+.btn.alt{background:linear-gradient(#fff6de,#e3c58c);color:var(--ink);border-color:var(--wood);box-shadow:0 4px 0 var(--wood2)}
+.choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:16px 0 8px}
+.choices .card{--cw:clamp(96px,26vw,160px);margin:0}
+.choices.pick .card:hover{transform:translateY(-6px)}
+.rar{display:block;font:900 13px Nunito,sans-serif;margin-top:6px;color:#6b5236}
+.grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0;max-height:58vh;overflow:auto;padding:12px 6px}
+.grid .card{--cw:clamp(88px,22vw,124px);margin:0;cursor:default}
+.card.upg .cn{color:#1f6e2a}
+.charms{display:flex;gap:5px;flex-wrap:wrap}
+.charm{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:radial-gradient(circle at 50% 35%,#fff6de,#e2c58a);border:2px solid var(--wood);box-shadow:0 2px 0 var(--wood2);cursor:pointer;padding:0}
+#charms{position:absolute;left:12px;top:64px;z-index:6;max-width:62vw}
+#mcharms{justify-content:center}
+.charm.ping{animation:ping .6s}
+@keyframes ping{40%{transform:scale(1.35)}}
+.clist{display:grid;gap:8px;text-align:left;max-width:420px;margin:10px auto}.clist div{display:flex;gap:10px;align-items:center}.clist .charm{flex:none;width:40px;height:40px;font-size:22px}.clist p{margin:0}
+.newcharm{display:flex;gap:10px;align-items:center;justify-content:center;background:#fff3;border-radius:12px;padding:8px 12px;margin:8px auto;max-width:440px;text-align:left}.newcharm .charm{width:46px;height:46px;font-size:26px;flex:none}
+.upg2{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}.upg2 .arrow{font:28px 'Lilita One',sans-serif;color:#fff}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ov:not([hidden]) .panel{animation:pop .28s cubic-bezier(.2,1.3,.5,1)}
+@keyframes pop{from{transform:scale(.9) translateY(14px);opacity:0}}
+#ov:not([hidden]){animation:fade .2s}@keyframes fade{from{opacity:0}}
+.hit .sprite img{animation:flash .3s}@keyframes flash{30%{filter:brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)}}
+@media(hover:hover){#hand .card.ok:not(.sel):hover{translate:0 -14px;transition:translate .12s}}
+.unit.ko .sprite{transition:transform 1.1s cubic-bezier(.5,0,.6,1),filter 1.1s;transform:rotate(-82deg) translate(-18%,30%);filter:grayscale(.7) brightness(.8)}
+.unit.cheer .sprite{animation:cheer .5s ease-in-out 3}@keyframes cheer{50%{transform:translateY(-16px) scale(1.05)}}
+#app.dusk #scene{transition:filter 1.4s;filter:brightness(.55) sepia(.5) hue-rotate(-15deg)}
+.ko-art{position:relative;margin:-6px auto 10px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-width:560px;border:3px solid var(--wood);background:#2a1a10}
+.ko-art img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 14s ease-out both}
+@keyframes kenburns{from{transform:scale(1.18) translateY(-3%);filter:brightness(.3)}25%{filter:brightness(1)}to{transform:scale(1)}}
+.ko-emoji{display:none}.ko-art.noimg img{display:none}.ko-art.noimg .ko-emoji{display:grid;place-items:center;height:100%;font-size:64px}
+.ash{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#ddd8,transparent),radial-gradient(2px 2px at 70% 10%,#ccc8,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#eee8,transparent),radial-gradient(2px 2px at 85% 50%,#bbb8,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#ddd8,transparent);background-size:220px 220px;animation:ash 9s linear infinite}
+@keyframes ash{to{background-position:60px 220px}}
+#ov.lost .ko-t{animation:koin .8s .5s both}#ov.lost .ko-p{animation:koin .8s 1.1s both}
+@keyframes koin{from{opacity:0;transform:translateY(10px)}}
+.story img{animation:kenburns2 16s ease-out both}@keyframes kenburns2{from{transform:scale(1.15)}}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}.dots i{width:8px;height:8px;border-radius:50%;background:#c9b48a}.dots i.on{background:#2f4f2b}
+#bossintro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;align-content:center;gap:10px;background:radial-gradient(ellipse at 50% 45%,rgba(60,10,5,.55),rgba(0,0,0,.88));animation:fade .3s;pointer-events:none}
+#bossintro.out{animation:fadeout .35s forwards}@keyframes fadeout{to{opacity:0}}
+.bi-sprite{height:min(40vh,300px);width:92vw;display:grid;place-items:center;position:relative;z-index:1;animation:slam .7s cubic-bezier(.3,1.6,.5,1) .15s both}.bi-sprite img{height:auto;width:auto;max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 24px #ff5a2a99) drop-shadow(0 8px 6px #000a)}.bi-sprite span{font-size:120px}
+#bossintro.elite .bi-sprite{height:min(32vh,240px)}#bossintro.elite .bi-sprite img{filter:drop-shadow(0 0 18px #ffb03099) drop-shadow(0 8px 6px #000a)}
+@keyframes slam{from{transform:scale(2.2) translateY(-30%);opacity:0}60%{opacity:1}}
+.bi-band{position:relative;z-index:2;width:100vw;text-align:center;background:linear-gradient(90deg,transparent,#5a140ee6 18%,#5a140ee6 82%,transparent);padding:8px 0 10px;color:#fff6de;animation:band .5s .55s both;border-block:2px solid #ffb08a66}
+#bossintro.elite .bi-band{background:linear-gradient(90deg,transparent,#6b4423e6 18%,#6b4423e6 82%,transparent)}
+.bi-band small{display:block;font:15px 'Lilita One',sans-serif;letter-spacing:.2em;color:#ffb08a}.bi-band b{display:block;font:clamp(30px,8vw,52px)/1.05 'Lilita One',sans-serif;font-weight:400;text-shadow:0 3px 0 #000a}.bi-band i{display:block;font:italic 700 16px Nunito,sans-serif;opacity:.9;margin-top:4px;animation:koin .5s 1s both}
+@keyframes band{from{transform:scaleX(0)}}
+#app:has(~#bossintro) #field,body:has(#bossintro) #field{animation:quake .5s .75s}@keyframes quake{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+.unit.land .sprite{animation:land .45s}@keyframes land{from{transform:translateY(-40px) scale(1.15)}60%{transform:translateY(4px) scale(.97)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}.confetti i{position:absolute;top:-30px;font-size:22px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.pmenu{display:grid;gap:8px;max-width:320px;margin:12px auto 4px}.pmenu .btn{margin:0;width:100%}
+.howto{text-align:left;max-width:60ch;margin:0 auto}.howto p{margin:10px 0}.howto svg{vertical-align:-3px}
+.kwl{text-align:left;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 18px;margin:12px 0 14px;max-height:60vh;overflow:auto;padding-right:4px}
+.kwl div{display:flex;gap:10px;align-items:flex-start}.kwl span{flex:none;width:7.2em;text-align:center;color:#fff;border-radius:6px;padding:1px 6px;font:900 13px/20px Nunito,sans-serif}
+.kwl p{margin:0;font-size:15px;line-height:1.35}.kwl small{display:block;color:#6b5236;font-size:13px;margin-top:2px}
+.kw{text-align:left;display:grid;gap:6px;margin:12px 0}
+.kw div{display:flex;gap:8px;align-items:baseline}.kw span{flex:none;color:#fff;border-radius:6px;padding:0 6px;font:900 13px/20px Nunito,sans-serif;min-width:6em;text-align:center}
+/* forest map */
+#map{position:fixed;inset:0;z-index:18;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% 45%,rgba(255,240,210,.15),rgba(50,32,15,.6)),var(--bgimg,url(art/boreal-battle.jpg)) center/cover #6b4423;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#map[hidden]{display:none}
+.mhead{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.mtitle{margin-left:auto;text-align:center;background:linear-gradient(#fff6de,#e3c58c);border:3px solid var(--wood);border-radius:12px;padding:3px 14px;font:13px/1.15 'Lilita One',sans-serif;color:#7a5a35;box-shadow:0 3px 0 var(--wood2)}
+.mtitle b{display:block;font:18px/1.1 'Lilita One',sans-serif;color:#2f4f2b;font-weight:400}
+#mwrap{position:relative}#msvg{position:absolute;inset:0;width:100%;height:100%}
+.mfoot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 10px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;background:linear-gradient(#fff6de,#e9d3a2);border:3px solid var(--wood);border-radius:12px;padding:5px 12px;font:15px 'Lilita One',sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--wood2)}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#mhint{font:900 16px Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000a;text-align:center}
+.pth{stroke:#fbefd2;stroke-width:8;stroke-linecap:round;stroke-dasharray:.1 13;fill:none;filter:drop-shadow(0 2px 0 rgba(70,42,15,.85))}
+.pth.on{stroke:#ffd34d}.pth.nx{stroke:#fff;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-13.1}}
+.mn .tok{filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.mn.locked .tok{filter:saturate(.55) brightness(.92) drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.mn.done .tok{opacity:.5}
+.mn.avail{cursor:pointer}.mn.avail .tok{animation:bob 1.1s ease-in-out infinite}
+.mn.avail .ring{fill:#ffd34d}
+@keyframes bob{50%{transform:scale(1.16)}}
+.scout-in{animation:hop 1.4s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-5px)}}
+.floor{padding:6px 14px;font-size:17px}
+.grid .card[data-act]{cursor:pointer}.grid .card[data-act]:hover{transform:translateY(-4px)}
+@media(max-width:440px){.legend{font-size:13px;gap:3px 9px;padding:4px 8px}.mtitle b{font-size:16px}.portrait{width:36px;height:36px;font-size:21px}.pill{font-size:16px;padding-right:10px}.hearts{display:none}.node{width:24px;height:24px;border-width:2px}.node svg{width:13px}.node.boss{width:28px;height:28px}.link{width:4px}.ib{width:40px;height:40px}#top{gap:6px;padding:8px}}
+@media(orientation:landscape) and (max-height:560px){#app{grid-template-areas:"top top top" "field field field" "msg msg msg" "cl hand cr";grid-template-rows:auto minmax(0,1fr) auto auto}#ctrl{display:contents}.cl{grid-area:cl;padding:0 0 22px 16px;align-self:end}.cr{grid-area:cr;padding:0 12px 22px 0;align-self:end}#top{padding:4px 12px}.st{min-height:0}.intent{min-height:24px;font-size:14px;padding:0 6px}#hand{height:calc(var(--cw)*1.5 + 16px);padding-bottom:8px}#field{padding-top:0;padding-bottom:4px}.sprite{height:clamp(56px,17vh,150px)}.big-u .sprite{height:clamp(66px,21vh,170px)}.big-u{width:clamp(120px,30vh,220px)}.unit{gap:2px}#msg{padding-bottom:2px}.cl,.cr{padding-bottom:10px!important}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.snow{display:none;display:none}}
+</style></head><body>
+<div id="app">
+<div id="scene"></div>
+<div class="snow"></div>
+<header id="top">
+<div class="pill"><div class="portrait" id="portrait"></div><span class="hearts">♥♥♥</span><span id="hp">60 / 60</span></div>
+<div id="route"></div><div id="charms" class="charms"></div>
+<button class="ib" id="deckBtn" aria-label="View deck"><span id="dk">11</span><small>deck</small></button>
+<button class="ib" id="helpBtn" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg></button>
+</header>
+<main id="field"><div id="heroSlot"></div><div id="foes"></div></main>
+<div id="ctrl">
+<div class="cl"><div class="orb" id="en">3/3</div>
+<button class="pileb" id="drawBtn" aria-label="Draw pile"><i></i><i></i><i></i><b id="dc">0</b></button></div>
+<div class="cr"><button class="pileb disc" id="discBtn" aria-label="Discard pile"><i></i><i></i><i></i><b id="xc">0</b></button>
+<button id="end">End Turn</button></div>
+</div>
+<div id="msg"></div>
+<div id="hand"></div>
+</div>
+<div id="map" hidden>
+<header class="mhead"><div class="pill"><div class="portrait"><img src="art/scout-face.jpg" alt="Scout"></div><span class="hearts">♥</span><span id="mhp"></span></div><div class="mtitle" id="mtitle">Chapter 1<b>The Boreal Forest</b></div><button class="ib" id="mdeck" aria-label="View deck"><span id="mdk">11</span><small>deck</small></button><button class="ib" id="mhelp" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg></button></header>
+<div id="mwrap"><svg id="msvg" aria-label="Forest map"></svg></div>
+<div class="mfoot"><div class="charms" id="mcharms"></div><div class="legend" id="legend"></div><div id="mhint"></div></div>
+</div>
+<div id="fx"></div><div id="banner"></div>
+<div id="ov" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+let paused=false;
+const waitP=()=>new Promise(r=>{const t=()=>paused?setTimeout(t,120):r();t()});
+const sleep=async ms=>{await new Promise(r=>setTimeout(r,ms));await waitP()};
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---- sound: everything is synthesized with Web Audio, no files ----
+const store={get(k,d){try{const v=localStorage.getItem('wd-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wd-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('wd-'+k)}catch(e){}}};
+const OPT=Object.assign({sfx:true,music:true},store.get('opts',{}));
+let AC=null,MASTER=null,SFXG=null,MUSG=null,noiseBuf=null;
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}
+ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ MASTER=AC.createGain();MASTER.gain.value=.9;MASTER.connect(AC.destination);
+ SFXG=AC.createGain();SFXG.gain.value=OPT.sfx?.5:0;SFXG.connect(MASTER);
+ MUSG=AC.createGain();MUSG.gain.value=OPT.music?.16:0;MUSG.connect(MASTER);
+ noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ music.start()}
+function tone(f,t,dur,{type='sine',vol=.5,to=null,out=null,att=.005}={}){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(out||SFXG);o.start(t);o.stop(t+dur+.05)}
+function noise(t,dur,{vol=.4,f=1200,q=1,type='bandpass',to=null,out=null}={}){const n=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();n.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(to)fl.frequency.exponentialRampToValueAtTime(to,t+dur);fl.Q.value=q;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);n.connect(fl);fl.connect(g);g.connect(out||SFXG);n.start(t,Math.random()*.5);n.stop(t+dur+.05)}
+let lastSfx={};
+function sfx(k){if(!AC||!OPT.sfx)return;const t=AC.currentTime;if(lastSfx[k]&&t-lastSfx[k]<.04)return;lastSfx[k]=t;
+ const N=[392,440,523.25,587.33,659.25,783.99,880,1046.5];
+ switch(k){
+ case 'card':noise(t,.16,{vol:.25,f:2500,to:900,q:.8});break;
+ case 'hit':tone(160,t,.18,{type:'triangle',vol:.7,to:55});noise(t,.12,{vol:.45,f:900,q:.7});break;
+ case 'hurt':tone(120,t,.25,{type:'sawtooth',vol:.25,to:50});noise(t,.18,{vol:.5,f:500,q:.6});break;
+ case 'block':tone(880,t,.25,{type:'triangle',vol:.22});tone(1320,t+.01,.2,{type:'sine',vol:.12});noise(t,.05,{vol:.2,f:4000});break;
+ case 'shield':tone(520,t,.12,{type:'triangle',vol:.25,to:780});tone(780,t+.07,.22,{vol:.15});break;
+ case 'heal':[0,2,4].forEach((n,i)=>tone(N[n+2],t+i*.07,.35,{vol:.18}));break;
+ case 'status':tone(300,t,.3,{type:'sine',vol:.2,to:200});tone(450,t,.3,{type:'sine',vol:.1,to:300});break;
+ case 'ko':tone(300,t,.5,{type:'square',vol:.12,to:60});noise(t,.45,{vol:.35,f:700,to:150,q:.5});break;
+ case 'turn':tone(523.25,t,.18,{type:'triangle',vol:.18});tone(783.99,t+.09,.25,{type:'triangle',vol:.18});break;
+ case 'win':[0,2,4,7].forEach((n,i)=>tone(N[n]||N[7]*1.2,t+i*.11,.4,{type:'triangle',vol:.22}));break;
+ case 'fanfare':[0,2,4,7,4,7].forEach((n,i)=>tone((N[n]||1046.5)*(i>3?1:1),t+i*.14,i===5?.9:.35,{type:'triangle',vol:.24}));break;
+ case 'lose':[4,3,1,0].forEach((n,i)=>tone(N[n]/2,t+i*.2,.45,{type:'triangle',vol:.22}));break;
+ case 'step':noise(t,.08,{vol:.3,f:600,q:1.2,type:'lowpass'});tone(220,t,.08,{type:'sine',vol:.2,to:150});break;
+ case 'charm':[4,6,7].forEach((n,i)=>tone(N[n]*2,t+i*.06,.5,{vol:.12}));tone(N[7]*2,t+.2,.7,{vol:.08});break;
+ case 'click':tone(700,t,.05,{type:'triangle',vol:.12,to:500});break;
+ case 'up':[0,4,7].forEach((n,i)=>tone(N[n],t+i*.08,.3,{type:'square',vol:.06}));tone(1046.5,t+.24,.5,{type:'triangle',vol:.18});break;
+ case 'swing':noise(t,.14,{vol:.3,f:1500,to:4000,q:2});break;
+ case 'bossin':tone(55,t,1.6,{type:'sawtooth',vol:.35,to:40,att:.3});noise(t,1.4,{vol:.4,f:200,to:80,q:.4,type:'lowpass'});[0,3,7].forEach((n,i)=>tone(110*Math.pow(2,n/12),t+.6+i*.18,.9,{type:'square',vol:.08}));tone(80,t+.6,.5,{type:'sine',vol:.7,to:30});break;
+ case 'elitein':tone(90,t,.8,{type:'sawtooth',vol:.25,to:60,att:.1});noise(t,.6,{vol:.3,f:300,to:100,type:'lowpass'});tone(70,t+.3,.4,{vol:.6,to:35});break}}
+// ---- music: a soft plucked loop on the map, a driving one in battle ----
+const music={mood:'calm',step:0,next:0,timer:null,
+ start(){if(this.timer)return;this.next=AC.currentTime+.1;this.timer=setInterval(()=>this.tick(),90)},
+ set(m){if(m!==this.mood){this.mood=m;this.step=0}},
+ tick(){if(!AC)return;if((paused&&this.mood!=='calm')||!OPT.music||this.next<AC.currentTime-.5){this.next=AC.currentTime+.1;if(paused||!OPT.music)return}const M=this.mood,bpm=M==='calm'?76:M==='boss'?118:108,sp=60/bpm/2;
+  while(this.next<AC.currentTime+.25){const t=this.next,i=this.step++;this.note(M,i,t,sp);this.next+=sp}},
+ note(M,i,t,sp){const root=M==='boss'?98:110,P5=[1,1.189,1.335,1.498,1.782,2,2.378,2.67],bar=Math.floor(i/8)%4,ch=[0,3,2,4][bar];const o=MUSG;
+  if(M==='calm'){if(i%16===0){tone(root*[1,1.335,1.189,1.498][bar],t,sp*15,{type:'sine',vol:.35,att:.6,out:o});tone(root*2*[1,1.335,1.189,1.498][bar],t,sp*15,{type:'triangle',vol:.08,att:.8,out:o})}
+   if(Math.random()<(i%2?.25:.6)){const n=P5[(ch+[0,2,4,5,3,1][Math.floor(Math.random()*6)])%8];tone(root*4*n,t,sp*5,{type:'triangle',vol:.22,out:o})}}
+  else{const bassN=root*[1,1.189,1.335,.891][bar]*(M==='boss'?.5:1);
+   if(i%2===0)tone(bassN*(i%4===2?1.498:1),t,sp*1.6,{type:'sawtooth',vol:.12,out:o});
+   if(i%4===0)tone(110,t,.18,{type:'sine',vol:.6,to:40,out:o});
+   if(i%4===2)noise(t,.08,{vol:.18,f:5000,q:.5,type:'highpass',out:o});
+   if(i%8===3||i%8===6||Math.random()<.18){const n=P5[(ch+[0,2,4,1][Math.floor(Math.random()*4)])%8];tone(root*4*n,t,sp*2.5,{type:'triangle',vol:.16,out:o})}}}};
+function setOpt(k,v){OPT[k]=v;store.set('opts',OPT);if(AC){(k==='sfx'?SFXG:MUSG).gain.setTargetAtTime(v?(k==='sfx'?.5:.16):0,AC.currentTime,.05)}}
+addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
+
+const TYPE={atk:'Attack',skl:'Skill',pwr:'Power',cur:'Status'};
+const ICON={
+ sword:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 2h3v3L10 17l-3-3zM4 14l6 6-2 2-1.5-1.5L4 23l-3-3 2.5-2.5L2 16z"/></svg>',
+ swords:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 2h3l9 9-3 3-9-9zM21 2h-3l-9 9 3 3 9-9zM2 18l4-4 4 4-4 4zM22 18l-4-4-4 4 4 4z"/></svg>',
+ shield:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/></svg>',
+ up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 4 13h5v8h6v-8h5z"/></svg>',
+ drop:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8 8 6 11 6 14a6 6 0 0 0 12 0c0-3-2-6-6-12z"/></svg>',
+ cloud:'<svg width="20" height="18" viewBox="0 0 26 20" fill="currentColor"><path d="M7 18a5 5 0 0 1-1-9.9A7 7 0 0 1 19 6a5 5 0 0 1 1 12z"/></svg>',
+ paw:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.5" rx="5.5" ry="4.5"/><circle cx="5" cy="10" r="2.4"/><circle cx="9.3" cy="5.5" r="2.4"/><circle cx="14.7" cy="5.5" r="2.4"/><circle cx="19" cy="10" r="2.4"/></svg>',
+ tent:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 3 2 21h20zM12 11l-3 10h6z"/></svg>',
+ boss:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M3 3l4 4h10l4-4v10a9 8 0 0 1-18 0zM8 11l3 2-3 1zM16 11l-3 2 3 1z"/></svg>'
+};
+// Keyword names follow the Boreal card set doc
+const STAT={fer:['Ferocity','Attacks deal X more damage.'],shk:['Shaken','Deals 25% less damage. Lasts X turns.'],exp:['Exposed','Takes 50% more damage. Lasts X turns.'],chill:['Chill','Deals 25% less damage and gains 25% less Block. Lasts X turns.'],thorns:['Thorns','When an enemy hits you, it takes X damage. Ends next turn.'],dam:['Dam','Gain X Block at the start of next turn.'],howl:['Howl','Pack cards deal X more damage.'],mig:['Migration','Draw X extra cards each turn.'],stash:['Stash','Gain X Energy at the start of next turn.'],watch:['Watch','Gain X Block at the start of each turn.'],mist:['Morpho','Chill ALL enemies X at the start of each turn.'],sting:['Jellyfish','Deal X damage to ALL enemies at the start of each turn.']};
+// Painted art in art/ (from the ChatGPT art thread). Cards without art show a placeholder.
+const ART=new Set(['sperm-whale-dive','parrotfish-reef','swordfish-lunge','moray-snap','sardine-school','mantis-shrimp','clownfish-anemone','seahorse-drift','pelican-scoop','beluga-chorus','hammerhead-slam','sea-lion-rush','manatee-graze','jellyfish-bloom','humpback-song','walrus-wall','manta-glide','orca-bite','barracuda-dart','frigatebird-dive','sea-turtle-shell','tiger-shark-ambush','puffin-fishing','octopus-ink','capybara-calm','howler-call','tapir-charge','poison-frog','leafcutter-swarm','macaw-flock','piranha-frenzy','anaconda-squeeze','caiman-snap','river-dolphin','morpho-swarm','coati-troop','tamandua-dig','giant-otter','electric-eel','kinkajou-feast','ocelot-swipe','armadillo-curl','jaguar-ambush','toucan-forage','sloth-hang','dart-frog-double','harpy-dive','mongoose-strike','secretary-kick','zebra-dazzle','meerkat-lookout','wild-dog-pack','impala-leap','warthog-charge','vulture-circle','honey-badger','cheetah-sprint','elephant-stomp','rhino-charge','giraffe-watch','hyena-cackle','oxpecker-pals','lion-pride','great-migration','hippo-rage','jackal-bite','tortoise-shell','leopard-ambush','weaver-nest','aardvark-dig','wood-bison','loon-call','red-squirrel','otter-slide','ermine-flurry','goshawk-dive','hibernate','caribou-migration','fox-trail','muskox-circle','elk-stampede','marten-ambush','howl-at-the-moon','husky-bite','lemming-burrow','jay-cache','wolf-bite','moose-charge','beaver-dam','grizzly-maul','wolverine-fury','hare-dash','lynx-pounce','porcupine-quills','ravens-trick','silent-owl']);
+const SPRITES=new Set(['rig','kraken','slick','barge','finner','trawler','whaler','torch','smuggler','dredge','palm','rancher','damcrawler','chairman','fencer','jeep','pump','duster','lawyer','combine','titan','poacher','sprayer','tycoon','drone','fatcat','pipe','drill','harvester','scout','saw','raccoon','dozer','truck','baron']); // art/sprites/<id>.png
+
+// ---- Cards: starter deck + Boreal Forest set (names and numbers from the card set doc) ----
+const CARDS={
+ 'husky-bite':{n:'Husky Bite',a:'🐺',c:1,t:'atk',r:'starter',tg:1,pack:1,d:'Deal 6 damage.',f:e=>hit(e,6+packB())},
+ 'ermine-flurry':{n:'Ermine Flurry',a:'🐁',c:1,t:'atk',r:'starter',tg:1,d:'Deal 3 damage twice.',f:e=>hit(e,3,2)},
+ 'goshawk-dive':{n:'Goshawk Dive',a:'🦅',c:1,t:'atk',r:'starter',tg:1,d:'Deal 5 damage. Chill 1.',f:e=>{hit(e,5);apply(e,'chill',1)}},
+ 'lemming-burrow':{n:'Lemming Burrow',a:'🐹',c:1,t:'skl',r:'starter',d:'Gain 5 Block.',f:()=>gainBlock(5)},
+ 'marten-ambush':{n:'Pine Marten Ambush',a:'🦦',c:2,t:'atk',r:'starter',tg:1,d:'Deal 9 damage. Exposed 2.',f:e=>{hit(e,9);apply(e,'exp',2)}},
+ 'jay-cache':{n:'Canada Jay Cache',a:'🐦',c:0,t:'skl',r:'starter',d:'Draw 1 card.',f:()=>draw(1)},
+ 'beaver-dam':{n:'Beaver Dam',a:'🦫',c:1,t:'skl',r:'signature',d:'Gain 7 Block. Next turn, gain 3 Block.',f:()=>{gainBlock(7);apply(P,'dam',3)}},
+ 'wolf-bite':{n:'Wolf Bite',a:'🐺',c:1,t:'atk',r:'common',tg:1,pack:1,d:'Deal 5 damage. Pack: deal 3 more.',f:(e,x)=>hit(e,5+(x.pack?3:0)+packB())},
+ 'fox-trail':{n:'Red Fox Trail',a:'🦊',c:1,t:'atk',r:'common',tg:1,pack:1,d:'Deal 4 damage. Pack: draw 1 card.',f:(e,x)=>{hit(e,4+packB());if(x.pack)draw(1)}},
+ 'muskox-circle':{n:'Muskox Circle',a:'🐂',c:1,t:'skl',r:'common',pack:1,d:'Gain 6 Block. Pack: gain 4 more Block.',f:(e,x)=>gainBlock(6+(x.pack?4:0))},
+ 'elk-stampede':{n:'Elk Stampede',a:'🦌',c:2,t:'atk',r:'uncommon',pack:1,d:'Deal 6 damage to ALL enemies. Pack: deal 3 more.',f:(e,x)=>alive().forEach(t=>hit(t,6+(x.pack?3:0)+packB()))},
+ 'hare-dash':{n:'Hare Dash',a:'🐇',c:0,t:'skl',r:'common',d:'Gain 3 Block. Draw 1 card.',f:()=>{gainBlock(3);draw(1)}},
+ 'ravens-trick':{n:"Raven's Trick",a:'🐦‍⬛',c:1,t:'skl',r:'common',tg:1,d:'Chill 2. Draw 1 card.',f:e=>{apply(e,'chill',2);draw(1)}},
+ 'porcupine-quills':{n:'Porcupine Quills',a:'🦔',c:1,t:'skl',r:'common',d:'Gain 6 Block. Thorns 3 this turn.',f:()=>{gainBlock(6);apply(P,'thorns',3)}},
+ 'lynx-pounce':{n:'Lynx Pounce',a:'🐈',c:1,t:'atk',r:'common',tg:1,d:'Deal 7 damage. Pounce: deal 4 more.',f:(e,x)=>hit(e,7+(x.first?4:0))},
+ 'moose-charge':{n:'Moose Charge',a:'🫎',c:2,t:'atk',r:'uncommon',tg:1,d:'Deal 14 damage. Exposed 1.',f:e=>{hit(e,14);apply(e,'exp',1)}},
+ 'silent-owl':{n:'Silent Owl',a:'🦉',c:1,t:'atk',r:'uncommon',tg:1,d:'Deal 7 damage. Ignores Block.',f:e=>hit(e,7,1,1)},
+ 'wolverine-fury':{n:'Wolverine Fury',a:'🦡',c:1,t:'atk',r:'uncommon',tg:1,d:'Deal 4 damage twice. Below half HP: three times.',f:e=>hit(e,4,P.hp<P.max/2?3:2)},
+ 'howl-at-the-moon':{n:'Howl at the Moon',a:'🌕',c:1,t:'pwr',r:'uncommon',d:'Your Pack cards deal 2 more damage.',f:()=>apply(P,'howl',2)},
+ 'grizzly-maul':{n:'Grizzly Maul',a:'🐻',c:3,t:'atk',r:'rare',tg:1,d:'Deal 24 damage. Chill 2.',f:e=>{hit(e,24);apply(e,'chill',2)}},
+ 'hibernate':{n:'Hibernate',a:'💤',c:2,t:'skl',r:'rare',ex:1,d:'Heal 10 HP. Gain 12 Block. End your turn. Release.',f:()=>{heal(10);gainBlock(12);B.endNow=1}},
+ 'caribou-migration':{n:'Caribou Migration',a:'🦌',c:2,t:'pwr',r:'rare',d:'At the start of each turn, draw 1 extra card.',f:()=>apply(P,'mig',1)},
+ 'wood-bison':{n:'Wood Bison',a:'🦬',c:2,t:'skl',r:'uncommon',pack:1,d:'Gain 11 Block. Pack: gain 5 more Block.',f:(e,x)=>gainBlock(11+(x.pack?5:0))},
+ 'loon-call':{n:'Loon Call',a:'🦆',c:1,t:'skl',r:'common',d:'Chill ALL enemies 1. Draw 1 card.',f:()=>{alive().forEach(t=>apply(t,'chill',1));draw(1)}},
+ 'red-squirrel':{n:'Red Squirrel Stash',a:'🐿️',c:0,t:'skl',r:'common',d:'Gain 3 Block. Next turn, gain 1 Energy.',f:()=>{gainBlock(3);apply(P,'stash',1)}},
+ 'otter-slide':{n:'Otter Slide',a:'🦦',c:1,t:'atk',r:'common',tg:1,d:'Deal 5 damage. Draw 1 card.',f:e=>{hit(e,5);draw(1)}},
+ 'jackal-bite':{n:'Jackal Bite',a:'🐕',c:1,t:'atk',r:'starter',b:'savannah',tg:1,pack:1,d:'Deal 9 damage.',f:e=>hit(e,9+packB())},
+ 'mongoose-strike':{n:'Mongoose Strike',a:'🦦',c:1,t:'atk',r:'starter',b:'savannah',tg:1,d:'Deal 5 damage twice.',f:e=>hit(e,5,2)},
+ 'secretary-kick':{n:'Secretary Bird Kick',a:'🦩',c:1,t:'atk',r:'starter',b:'savannah',tg:1,d:'Deal 8 damage. Shaken 1.',f:e=>{hit(e,8);apply(e,'shk',1)}},
+ 'tortoise-shell':{n:'Tortoise Shell',a:'🐢',c:1,t:'skl',r:'starter',b:'savannah',d:'Gain 8 Block.',f:()=>gainBlock(8)},
+ 'leopard-ambush':{n:'Leopard Ambush',a:'🐆',c:2,t:'atk',r:'starter',b:'savannah',tg:1,d:'Deal 14 damage. Exposed 2.',f:e=>{hit(e,14);apply(e,'exp',2)}},
+ 'weaver-nest':{n:'Weaver Nest',a:'🪺',c:0,t:'skl',r:'starter',b:'savannah',d:'Draw 1 card.',f:()=>draw(1)},
+ 'aardvark-dig':{n:'Aardvark Dig',a:'🐽',c:1,t:'skl',r:'signature',b:'savannah',d:'Gain 9 Block. Next turn, gain 6 Block.',f:()=>{gainBlock(9);apply(P,'dam',6)}},
+ 'zebra-dazzle':{n:'Zebra Dazzle',a:'🦓',c:1,t:'skl',r:'common',b:'savannah',tg:1,d:'Gain 8 Block. Shaken 1.',f:e=>{gainBlock(8);apply(e,'shk',1)}},
+ 'meerkat-lookout':{n:'Meerkat Lookout',a:'🐾',c:0,t:'skl',r:'common',b:'savannah',d:'Gain 3 Block. Draw 1 card.',f:()=>{gainBlock(3);draw(1)}},
+ 'wild-dog-pack':{n:'Wild Dog Pack',a:'🐕',c:1,t:'atk',r:'common',b:'savannah',tg:1,pack:1,d:'Deal 6 damage. Pack: deal it twice.',f:(e,x)=>hit(e,6+packB(),x.pack?2:1)},
+ 'impala-leap':{n:'Impala Leap',a:'🦌',c:1,t:'skl',r:'common',b:'savannah',d:'Gain 11 Block. Pounce: draw 1 card.',f:(e,x)=>{gainBlock(11);if(x.first)draw(1)}},
+ 'warthog-charge':{n:'Warthog Charge',a:'🐗',c:1,t:'atk',r:'common',b:'savannah',tg:1,d:'Deal 12 damage.',f:e=>hit(e,12)},
+ 'vulture-circle':{n:'Vulture Circle',a:'🦅',c:1,t:'atk',r:'common',b:'savannah',tg:1,d:'Deal 6 damage. If the enemy is below half HP, deal 12 more.',f:e=>hit(e,6+(e.hp<e.max/2?12:0))},
+ 'honey-badger':{n:'Honey Badger',a:'🦡',c:1,t:'atk',r:'common',b:'savannah',tg:1,d:'Deal 9 damage. Exposed 1.',f:e=>{hit(e,9);apply(e,'exp',1)}},
+ 'cheetah-sprint':{n:'Cheetah Sprint',a:'🐆',c:1,t:'atk',r:'uncommon',b:'savannah',tg:1,d:'Deal 14 damage. Pounce: deal 9 more.',f:(e,x)=>hit(e,14+(x.first?9:0))},
+ 'elephant-stomp':{n:'Elephant Stomp',a:'🐘',c:2,t:'atk',r:'uncommon',b:'savannah',d:'Deal 15 damage to ALL enemies.',f:()=>alive().forEach(t=>hit(t,15))},
+ 'rhino-charge':{n:'Rhino Charge',a:'🦏',c:2,t:'atk',r:'uncommon',b:'savannah',tg:1,d:'Gain 12 Block. Deal 15 damage.',f:e=>{gainBlock(12);hit(e,15)}},
+ 'giraffe-watch':{n:'Giraffe Watch',a:'🦒',c:1,t:'pwr',r:'uncommon',b:'savannah',d:'At the start of each turn, gain 5 Block.',f:()=>apply(P,'watch',5)},
+ 'hyena-cackle':{n:'Hyena Cackle',a:'🐺',c:1,t:'skl',r:'uncommon',b:'savannah',pack:1,d:'ALL enemies Shaken 2. Pack: also Exposed 1.',f:(e,x)=>alive().forEach(t=>{apply(t,'shk',2);if(x.pack)apply(t,'exp',1)})},
+ 'oxpecker-pals':{n:'Oxpecker Pals',a:'🐦',c:1,t:'skl',r:'uncommon',b:'savannah',d:'Heal 6 HP. Gain 8 Block.',f:()=>{heal(6);gainBlock(8)}},
+ 'lion-pride':{n:'Lion Pride',a:'🦁',c:2,t:'pwr',r:'rare',b:'savannah',d:'Gain Ferocity 4.',f:()=>apply(P,'fer',4)},
+ 'great-migration':{n:'Great Migration',a:'🐃',c:3,t:'atk',r:'rare',b:'savannah',d:'Deal 9 damage to a random enemy 4 times.',f:()=>{for(let i=0;i<4;i++){const a=alive();if(!a.length)break;hit(a[rnd(a.length)],9)}}},
+ 'hippo-rage':{n:'Hippo Rage',a:'🦛',c:2,t:'atk',r:'rare',b:'savannah',tg:1,d:'Deal 33 damage. Lose 4 HP.',f:e=>{hit(e,33);P.hp=Math.max(1,P.hp-4);fx(P,'-4')}},
+ 'ocelot-swipe':{n:'Ocelot Swipe',a:'🐆',c:1,t:'atk',r:'starter',b:'rainforest',tg:1,pack:1,d:'Deal 12 damage.',f:e=>hit(e,12+packB())},
+ 'dart-frog-double':{n:'Dart Frog Hop',a:'🐸',c:1,t:'atk',r:'starter',b:'rainforest',tg:1,d:'Deal 6 damage twice.',f:e=>hit(e,6,2)},
+ 'harpy-dive':{n:'Harpy Eagle Dive',a:'🦅',c:1,t:'atk',r:'starter',b:'rainforest',tg:1,d:'Deal 10 damage. Chill 1.',f:e=>{hit(e,10);apply(e,'chill',1)}},
+ 'armadillo-curl':{n:'Armadillo Curl',a:'🛡️',c:1,t:'skl',r:'starter',b:'rainforest',d:'Gain 10 Block.',f:()=>gainBlock(10)},
+ 'jaguar-ambush':{n:'Jaguar Ambush',a:'🐆',c:2,t:'atk',r:'starter',b:'rainforest',tg:1,d:'Deal 18 damage. Exposed 2.',f:e=>{hit(e,18);apply(e,'exp',2)}},
+ 'toucan-forage':{n:'Toucan Forage',a:'🐦',c:0,t:'skl',r:'starter',b:'rainforest',d:'Draw 1 card.',f:()=>draw(1)},
+ 'sloth-hang':{n:'Sloth Hang',a:'🦥',c:1,t:'skl',r:'signature',b:'rainforest',d:'Gain 12 Block. Next turn, gain 8 Block.',f:()=>{gainBlock(12);apply(P,'dam',8)}},
+ 'orca-bite':{n:'Orca Bite',a:'🐋',c:1,t:'atk',r:'starter',b:'marine',tg:1,pack:1,d:'Deal 15 damage.',f:e=>hit(e,15+packB())},
+ 'barracuda-dart':{n:'Barracuda Dart',a:'🐟',c:1,t:'atk',r:'starter',b:'marine',tg:1,d:'Deal 8 damage twice.',f:e=>hit(e,8,2)},
+ 'frigatebird-dive':{n:'Frigatebird Dive',a:'🐦',c:1,t:'atk',r:'starter',b:'marine',tg:1,d:'Deal 12 damage. Chill 1.',f:e=>{hit(e,12);apply(e,'chill',1)}},
+ 'sea-turtle-shell':{n:'Sea Turtle Shell',a:'🐢',c:1,t:'skl',r:'starter',b:'marine',d:'Gain 12 Block.',f:()=>gainBlock(12)},
+ 'tiger-shark-ambush':{n:'Tiger Shark Ambush',a:'🦈',c:2,t:'atk',r:'starter',b:'marine',tg:1,d:'Deal 22 damage. Exposed 2.',f:e=>{hit(e,22);apply(e,'exp',2)}},
+ 'puffin-fishing':{n:'Puffin Fishing',a:'🐧',c:0,t:'skl',r:'starter',b:'marine',d:'Draw 1 card.',f:()=>draw(1)},
+ 'octopus-ink':{n:'Octopus Ink',a:'🐙',c:1,t:'skl',r:'signature',b:'marine',d:'Gain 13 Block. ALL enemies Shaken 1.',f:()=>{gainBlock(13);alive().forEach(t=>apply(t,'shk',1))}},
+ 'swordfish-lunge':{n:'Swordfish Lunge',a:'🗡️',c:1,t:'atk',r:'common',b:'marine',tg:1,d:'Deal 19 damage.',f:e=>hit(e,19)},
+ 'moray-snap':{n:'Moray Eel Snap',a:'🐍',c:1,t:'atk',r:'common',b:'marine',tg:1,d:'Deal 10 damage. Exposed 2.',f:e=>{hit(e,10);apply(e,'exp',2)}},
+ 'sardine-school':{n:'Sardine School',a:'🐟',c:1,t:'atk',r:'common',b:'marine',tg:1,pack:1,d:'Deal 6 damage 3 times. Pack: 4 times.',f:(e,x)=>hit(e,6+packB(),x.pack?4:3)},
+ 'mantis-shrimp':{n:'Mantis Shrimp Punch',a:'🦐',c:1,t:'atk',r:'common',b:'marine',tg:1,d:'Deal 5 damage 4 times.',f:e=>hit(e,5,4)},
+ 'clownfish-anemone':{n:'Clownfish Anemone',a:'🐠',c:1,t:'skl',r:'common',b:'marine',d:'Gain 12 Block. Thorns 3 this turn.',f:()=>{gainBlock(12);apply(P,'thorns',3)}},
+ 'seahorse-drift':{n:'Seahorse Drift',a:'🐴',c:0,t:'skl',r:'common',b:'marine',d:'Gain 6 Block. Draw 1 card.',f:()=>{gainBlock(6);draw(1)}},
+ 'pelican-scoop':{n:'Pelican Scoop',a:'🦤',c:1,t:'skl',r:'common',b:'marine',d:'Gain 14 Block. Heal 4 HP.',f:()=>{gainBlock(14);heal(4)}},
+ 'beluga-chorus':{n:'Beluga Chorus',a:'🐳',c:1,t:'skl',r:'common',b:'marine',d:'ALL enemies Shaken 2. Draw 1 card.',f:()=>{alive().forEach(t=>apply(t,'shk',2));draw(1)}},
+ 'hammerhead-slam':{n:'Hammerhead Slam',a:'🦈',c:2,t:'atk',r:'uncommon',b:'marine',tg:1,d:'Deal 30 damage. Shaken 2.',f:e=>{hit(e,30);apply(e,'shk',2)}},
+ 'sea-lion-rush':{n:'Sea Lion Rush',a:'🦭',c:1,t:'atk',r:'uncommon',b:'marine',tg:1,d:'Deal 19 damage. Pounce: deal 12 more.',f:(e,x)=>hit(e,19+(x.first?12:0))},
+ 'manatee-graze':{n:'Manatee Graze',a:'🌊',c:1,t:'skl',r:'uncommon',b:'marine',d:'Heal 10 HP. Draw 2 cards.',f:()=>{heal(10);draw(2)}},
+ 'jellyfish-bloom':{n:'Jellyfish Bloom',a:'🪼',c:1,t:'pwr',r:'uncommon',b:'marine',d:'At the start of each turn, deal 5 damage to ALL enemies.',f:()=>apply(P,'sting',5)},
+ 'humpback-song':{n:'Humpback Breach',a:'🐋',c:2,t:'atk',r:'uncommon',b:'marine',pack:1,d:'Deal 15 damage to ALL enemies. Pack: deal 7 more.',f:(e,x)=>alive().forEach(t=>hit(t,15+(x.pack?7:0)+packB()))},
+ 'walrus-wall':{n:'Walrus Wall',a:'🦭',c:1,t:'skl',r:'uncommon',b:'marine',d:'Gain 17 Block. Next turn, gain 12 Block.',f:()=>{gainBlock(17);apply(P,'dam',12)}},
+ 'manta-glide':{n:'Manta Ray Glide',a:'🌀',c:2,t:'pwr',r:'rare',b:'marine',d:'Gain Ferocity 7.',f:()=>apply(P,'fer',7)},
+ 'sperm-whale-dive':{n:'Sperm Whale Dive',a:'🐳',c:3,t:'atk',r:'rare',b:'marine',tg:1,d:'Deal 40 damage. Pounce: deal 20 more.',f:(e,x)=>hit(e,40+(x.first?20:0))},
+ 'parrotfish-reef':{n:'Parrotfish Reef',a:'🪸',c:1,t:'skl',r:'rare',b:'marine',ex:1,d:'Heal 18 HP. Gain 30 Block. Release.',f:()=>{heal(18);gainBlock(30)}},
+ 'capybara-calm':{n:'Capybara Calm',a:'🐹',c:1,t:'skl',r:'common',b:'rainforest',d:'Gain 12 Block. Heal 3 HP.',f:()=>{gainBlock(12);heal(3)}},
+ 'howler-call':{n:'Howler Call',a:'🐒',c:1,t:'skl',r:'common',b:'rainforest',d:'ALL enemies Shaken 2. Draw 1 card.',f:()=>{alive().forEach(t=>apply(t,'shk',2));draw(1)}},
+ 'tapir-charge':{n:'Tapir Charge',a:'🐗',c:1,t:'atk',r:'common',b:'rainforest',tg:1,d:'Deal 16 damage.',f:e=>hit(e,16)},
+ 'poison-frog':{n:'Poison Frog',a:'🐸',c:1,t:'atk',r:'common',b:'rainforest',tg:1,d:'Deal 8 damage. Exposed 2.',f:e=>{hit(e,8);apply(e,'exp',2)}},
+ 'leafcutter-swarm':{n:'Leafcutter Swarm',a:'🐜',c:1,t:'atk',r:'common',b:'rainforest',tg:1,pack:1,d:'Deal 5 damage 3 times. Pack: 4 times.',f:(e,x)=>hit(e,5+packB(),x.pack?4:3)},
+ 'macaw-flock':{n:'Macaw Flock',a:'🦜',c:0,t:'skl',r:'common',b:'rainforest',d:'Gain 5 Block. Draw 1 card.',f:()=>{gainBlock(5);draw(1)}},
+ 'piranha-frenzy':{n:'Piranha Frenzy',a:'🐟',c:1,t:'atk',r:'common',b:'rainforest',tg:1,d:'Deal 4 damage 4 times.',f:e=>hit(e,4,4)},
+ 'anaconda-squeeze':{n:'Anaconda Squeeze',a:'🐍',c:2,t:'atk',r:'uncommon',b:'rainforest',tg:1,d:'Deal 24 damage. Shaken 2.',f:e=>{hit(e,24);apply(e,'shk',2)}},
+ 'caiman-snap':{n:'Caiman Snap',a:'🐊',c:1,t:'atk',r:'uncommon',b:'rainforest',tg:1,d:'Deal 16 damage. Pounce: deal 10 more.',f:(e,x)=>hit(e,16+(x.first?10:0))},
+ 'river-dolphin':{n:'River Dolphin',a:'🐬',c:1,t:'skl',r:'uncommon',b:'rainforest',d:'Heal 8 HP. Draw 2 cards.',f:()=>{heal(8);draw(2)}},
+ 'morpho-swarm':{n:'Morpho Swarm',a:'🦋',c:1,t:'pwr',r:'uncommon',b:'rainforest',d:'At the start of each turn, Chill ALL enemies 1.',f:()=>apply(P,'mist',1)},
+ 'coati-troop':{n:'Coati Troop',a:'🦝',c:2,t:'atk',r:'uncommon',b:'rainforest',pack:1,d:'Deal 12 damage to ALL enemies. Pack: deal 6 more.',f:(e,x)=>alive().forEach(t=>hit(t,12+(x.pack?6:0)+packB()))},
+ 'tamandua-dig':{n:'Tamandua Dig',a:'🐜',c:1,t:'skl',r:'uncommon',b:'rainforest',d:'Gain 14 Block. Next turn, gain 10 Block.',f:()=>{gainBlock(14);apply(P,'dam',10)}},
+ 'giant-otter':{n:'Giant Otter Family',a:'🦦',c:2,t:'pwr',r:'rare',b:'rainforest',d:'Gain Ferocity 6.',f:()=>apply(P,'fer',6)},
+ 'electric-eel':{n:'Electric Eel',a:'⚡',c:3,t:'atk',r:'rare',b:'rainforest',d:'Deal 14 damage to ALL enemies twice.',f:()=>alive().forEach(t=>hit(t,14,2))},
+ 'kinkajou-feast':{n:'Kinkajou Feast',a:'🌺',c:1,t:'skl',r:'rare',b:'rainforest',ex:1,d:'Heal 15 HP. Gain 20 Block. Release.',f:()=>{heal(15);gainBlock(20)}},
+ 'smog':{n:'Smog',a:'🌫️',c:null,t:'cur',r:'status',d:'Unplayable. Each Smog in your hand makes the Baron hit 3 harder.'}
+};
+// ---- card upgrades (campfire): id+'+' is the upgraded version ----
+const UP={
+ 'husky-bite':{d:'Deal 9 damage.',f:e=>hit(e,9+packB())},
+ 'ermine-flurry':{d:'Deal 4 damage twice.',f:e=>hit(e,4,2)},
+ 'goshawk-dive':{d:'Deal 7 damage. Chill 2.',f:e=>{hit(e,7);apply(e,'chill',2)}},
+ 'lemming-burrow':{d:'Gain 8 Block.',f:()=>gainBlock(8)},
+ 'marten-ambush':{d:'Deal 12 damage. Exposed 2.',f:e=>{hit(e,12);apply(e,'exp',2)}},
+ 'jay-cache':{d:'Draw 2 cards.',f:()=>draw(2)},
+ 'beaver-dam':{d:'Gain 9 Block. Next turn, gain 5 Block.',f:()=>{gainBlock(9);apply(P,'dam',5)}},
+ 'wolf-bite':{d:'Deal 7 damage. Pack: deal 4 more.',f:(e,x)=>hit(e,7+(x.pack?4:0)+packB())},
+ 'fox-trail':{d:'Deal 6 damage. Pack: draw 1 card.',f:(e,x)=>{hit(e,6+packB());if(x.pack)draw(1)}},
+ 'muskox-circle':{d:'Gain 8 Block. Pack: gain 5 more Block.',f:(e,x)=>gainBlock(8+(x.pack?5:0))},
+ 'elk-stampede':{d:'Deal 8 damage to ALL enemies. Pack: deal 4 more.',f:(e,x)=>alive().forEach(t=>hit(t,8+(x.pack?4:0)+packB()))},
+ 'hare-dash':{d:'Gain 5 Block. Draw 1 card.',f:()=>{gainBlock(5);draw(1)}},
+ 'ravens-trick':{d:'Chill 2. Draw 2 cards.',f:e=>{apply(e,'chill',2);draw(2)}},
+ 'porcupine-quills':{d:'Gain 8 Block. Thorns 4 this turn.',f:()=>{gainBlock(8);apply(P,'thorns',4)}},
+ 'lynx-pounce':{d:'Deal 9 damage. Pounce: deal 6 more.',f:(e,x)=>hit(e,9+(x.first?6:0))},
+ 'moose-charge':{d:'Deal 18 damage. Exposed 2.',f:e=>{hit(e,18);apply(e,'exp',2)}},
+ 'silent-owl':{d:'Deal 10 damage. Ignores Block.',f:e=>hit(e,10,1,1)},
+ 'wolverine-fury':{d:'Deal 5 damage twice. Below half HP: three times.',f:e=>hit(e,5,P.hp<P.max/2?3:2)},
+ 'howl-at-the-moon':{c:0},
+ 'grizzly-maul':{d:'Deal 30 damage. Chill 2.',f:e=>{hit(e,30);apply(e,'chill',2)}},
+ 'hibernate':{d:'Heal 14 HP. Gain 16 Block. End your turn. Release.',f:()=>{heal(14);gainBlock(16);B.endNow=1}},
+ 'caribou-migration':{c:1},
+ 'wood-bison':{d:'Gain 14 Block. Pack: gain 6 more Block.',f:(e,x)=>gainBlock(14+(x.pack?6:0))},
+ 'loon-call':{d:'Chill ALL enemies 2. Draw 1 card.',f:()=>{alive().forEach(t=>apply(t,'chill',2));draw(1)}},
+ 'red-squirrel':{d:'Gain 6 Block. Next turn, gain 1 Energy.',f:()=>{gainBlock(6);apply(P,'stash',1)}},
+ 'otter-slide':{d:'Deal 8 damage. Draw 1 card.',f:e=>{hit(e,8);draw(1)}},
+ 'jackal-bite':{d:'Deal 13 damage.',f:e=>hit(e,13+packB())},
+ 'orca-bite':{d:'Deal 21 damage.',f:e=>hit(e,21+packB())},
+ 'barracuda-dart':{d:'Deal 11 damage twice.',f:e=>hit(e,11,2)},
+ 'frigatebird-dive':{d:'Deal 17 damage. Chill 2.',f:e=>{hit(e,17);apply(e,'chill',2)}},
+ 'sea-turtle-shell':{d:'Gain 18 Block.',f:()=>gainBlock(18)},
+ 'tiger-shark-ambush':{d:'Deal 30 damage. Exposed 2.',f:e=>{hit(e,30);apply(e,'exp',2)}},
+ 'puffin-fishing':{d:'Draw 2 cards.',f:()=>draw(2)},
+ 'octopus-ink':{d:'Gain 18 Block. ALL enemies Shaken 2.',f:()=>{gainBlock(18);alive().forEach(t=>apply(t,'shk',2))}},
+ 'swordfish-lunge':{d:'Deal 26 damage.',f:e=>hit(e,26)},
+ 'moray-snap':{d:'Deal 15 damage. Exposed 3.',f:e=>{hit(e,15);apply(e,'exp',3)}},
+ 'sardine-school':{d:'Deal 8 damage 3 times. Pack: 4 times.',f:(e,x)=>hit(e,8+packB(),x.pack?4:3)},
+ 'mantis-shrimp':{d:'Deal 7 damage 4 times.',f:e=>hit(e,7,4)},
+ 'clownfish-anemone':{d:'Gain 16 Block. Thorns 5 this turn.',f:()=>{gainBlock(16);apply(P,'thorns',5)}},
+ 'seahorse-drift':{d:'Gain 10 Block. Draw 1 card.',f:()=>{gainBlock(10);draw(1)}},
+ 'pelican-scoop':{d:'Gain 19 Block. Heal 6 HP.',f:()=>{gainBlock(19);heal(6)}},
+ 'beluga-chorus':{c:0},
+ 'hammerhead-slam':{d:'Deal 40 damage. Shaken 3.',f:e=>{hit(e,40);apply(e,'shk',3)}},
+ 'sea-lion-rush':{d:'Deal 26 damage. Pounce: deal 16 more.',f:(e,x)=>hit(e,26+(x.first?16:0))},
+ 'manatee-graze':{d:'Heal 15 HP. Draw 2 cards.',f:()=>{heal(15);draw(2)}},
+ 'jellyfish-bloom':{d:'At the start of each turn, deal 8 damage to ALL enemies.',f:()=>apply(P,'sting',8)},
+ 'humpback-song':{d:'Deal 20 damage to ALL enemies. Pack: deal 10 more.',f:(e,x)=>alive().forEach(t=>hit(t,20+(x.pack?10:0)+packB()))},
+ 'walrus-wall':{d:'Gain 22 Block. Next turn, gain 16 Block.',f:()=>{gainBlock(22);apply(P,'dam',16)}},
+ 'manta-glide':{d:'Gain Ferocity 10.',f:()=>apply(P,'fer',10)},
+ 'sperm-whale-dive':{c:2},
+ 'parrotfish-reef':{d:'Heal 24 HP. Gain 38 Block. Release.',f:()=>{heal(24);gainBlock(38)}},
+ 'ocelot-swipe':{d:'Deal 17 damage.',f:e=>hit(e,17+packB())},
+ 'dart-frog-double':{d:'Deal 9 damage twice.',f:e=>hit(e,9,2)},
+ 'harpy-dive':{d:'Deal 14 damage. Chill 2.',f:e=>{hit(e,14);apply(e,'chill',2)}},
+ 'armadillo-curl':{d:'Gain 15 Block.',f:()=>gainBlock(15)},
+ 'jaguar-ambush':{d:'Deal 24 damage. Exposed 2.',f:e=>{hit(e,24);apply(e,'exp',2)}},
+ 'toucan-forage':{d:'Draw 2 cards.',f:()=>draw(2)},
+ 'sloth-hang':{d:'Gain 16 Block. Next turn, gain 12 Block.',f:()=>{gainBlock(16);apply(P,'dam',12)}},
+ 'capybara-calm':{d:'Gain 16 Block. Heal 5 HP.',f:()=>{gainBlock(16);heal(5)}},
+ 'howler-call':{c:0},
+ 'tapir-charge':{d:'Deal 22 damage.',f:e=>hit(e,22)},
+ 'poison-frog':{d:'Deal 12 damage. Exposed 3.',f:e=>{hit(e,12);apply(e,'exp',3)}},
+ 'leafcutter-swarm':{d:'Deal 7 damage 3 times. Pack: 4 times.',f:(e,x)=>hit(e,7+packB(),x.pack?4:3)},
+ 'macaw-flock':{d:'Gain 9 Block. Draw 1 card.',f:()=>{gainBlock(9);draw(1)}},
+ 'piranha-frenzy':{d:'Deal 6 damage 4 times.',f:e=>hit(e,6,4)},
+ 'anaconda-squeeze':{d:'Deal 32 damage. Shaken 3.',f:e=>{hit(e,32);apply(e,'shk',3)}},
+ 'caiman-snap':{d:'Deal 22 damage. Pounce: deal 14 more.',f:(e,x)=>hit(e,22+(x.first?14:0))},
+ 'river-dolphin':{d:'Heal 12 HP. Draw 2 cards.',f:()=>{heal(12);draw(2)}},
+ 'morpho-swarm':{c:0},
+ 'coati-troop':{d:'Deal 16 damage to ALL enemies. Pack: deal 8 more.',f:(e,x)=>alive().forEach(t=>hit(t,16+(x.pack?8:0)+packB()))},
+ 'tamandua-dig':{d:'Gain 18 Block. Next turn, gain 14 Block.',f:()=>{gainBlock(18);apply(P,'dam',14)}},
+ 'giant-otter':{d:'Gain Ferocity 8.',f:()=>apply(P,'fer',8)},
+ 'electric-eel':{d:'Deal 18 damage to ALL enemies twice.',f:()=>alive().forEach(t=>hit(t,18,2))},
+ 'kinkajou-feast':{d:'Heal 20 HP. Gain 26 Block. Release.',f:()=>{heal(20);gainBlock(26)}},
+ 'mongoose-strike':{d:'Deal 7 damage twice.',f:e=>hit(e,7,2)},
+ 'secretary-kick':{d:'Deal 11 damage. Shaken 2.',f:e=>{hit(e,11);apply(e,'shk',2)}},
+ 'tortoise-shell':{d:'Gain 12 Block.',f:()=>gainBlock(12)},
+ 'leopard-ambush':{d:'Deal 18 damage. Exposed 2.',f:e=>{hit(e,18);apply(e,'exp',2)}},
+ 'weaver-nest':{d:'Draw 2 cards.',f:()=>draw(2)},
+ 'aardvark-dig':{d:'Gain 12 Block. Next turn, gain 9 Block.',f:()=>{gainBlock(12);apply(P,'dam',9)}},
+ 'zebra-dazzle':{d:'Gain 11 Block. Shaken 2.',f:e=>{gainBlock(11);apply(e,'shk',2)}},
+ 'meerkat-lookout':{d:'Gain 6 Block. Draw 1 card.',f:()=>{gainBlock(6);draw(1)}},
+ 'wild-dog-pack':{d:'Deal 9 damage. Pack: deal it twice.',f:(e,x)=>hit(e,9+packB(),x.pack?2:1)},
+ 'impala-leap':{d:'Gain 15 Block. Pounce: draw 1 card.',f:(e,x)=>{gainBlock(15);if(x.first)draw(1)}},
+ 'warthog-charge':{d:'Deal 17 damage.',f:e=>hit(e,17)},
+ 'vulture-circle':{d:'Deal 9 damage. If the enemy is below half HP, deal 15 more.',f:e=>hit(e,9+(e.hp<e.max/2?15:0))},
+ 'honey-badger':{d:'Deal 12 damage. Exposed 2.',f:e=>{hit(e,12);apply(e,'exp',2)}},
+ 'cheetah-sprint':{d:'Deal 18 damage. Pounce: deal 12 more.',f:(e,x)=>hit(e,18+(x.first?12:0))},
+ 'elephant-stomp':{d:'Deal 21 damage to ALL enemies.',f:()=>alive().forEach(t=>hit(t,21))},
+ 'rhino-charge':{d:'Gain 17 Block. Deal 20 damage.',f:e=>{gainBlock(17);hit(e,20)}},
+ 'giraffe-watch':{c:0},
+ 'hyena-cackle':{d:'ALL enemies Shaken 2 and Exposed 1. Pack: Exposed 2 instead.',f:(e,x)=>alive().forEach(t=>{apply(t,'shk',2);apply(t,'exp',x.pack?2:1)})},
+ 'oxpecker-pals':{d:'Heal 9 HP. Gain 12 Block.',f:()=>{heal(9);gainBlock(12)}},
+ 'lion-pride':{d:'Gain Ferocity 6.',f:()=>apply(P,'fer',6)},
+ 'great-migration':{d:'Deal 9 damage to a random enemy 6 times.',f:()=>{for(let i=0;i<6;i++){const a=alive();if(!a.length)break;hit(a[rnd(a.length)],9)}}},
+ 'hippo-rage':{d:'Deal 42 damage. Lose 4 HP.',f:e=>{hit(e,42);P.hp=Math.max(1,P.hp-4);fx(P,'-4')}}
+};
+for(const [k,u] of Object.entries(UP))CARDS[k+'+']={...CARDS[k],...u,n:CARDS[k].n+'+',up:1,base:k};
+const baseId=id=>CARDS[id].base||id;
+const canUp=id=>!CARDS[id].up&&!!CARDS[id+'+'];
+// ---- charms: passive items found at elites and treasure ----
+const CHARMS={
+ bandana:{n:"Scout's Bandana",a:'🧣',d:'After each fight, heal 5 HP.',start:1},
+ birch:{n:'Birch Bark',a:'🪵',d:'Start each fight with 8 Block.'},
+ acorn:{n:'Lucky Acorn',a:'🌰',d:'Gain 1 extra Energy on your first turn of each fight.'},
+ snowshoe:{n:'Old Snowshoe',a:'🥾',d:'Draw 2 extra cards on your first turn of each fight.'},
+ pinecone:{n:'Pine Cone',a:'🌲',d:'Start each fight with Ferocity 1.'},
+ feather:{n:'Owl Feather',a:'🪶',d:'At the start of each fight, all enemies are Exposed 1.'},
+ tooth:{n:'Wolf Tooth',a:'🦷',d:'Your Pack cards deal 1 more damage.'},
+ moss:{n:'Reindeer Moss',a:'🌿',d:'At the start of each turn, gain 2 Block.'},
+ honey:{n:'Wild Honeycomb',a:'🍯',d:'Picked up: +10 Max HP.'},
+ salmon:{n:'Dried Salmon',a:'🐟',d:'Campfires heal 10 more HP.'},
+ amber:{n:'Amber Bead',a:'🔶',d:'After a fight, choose from 4 animals instead of 3.'},
+ antler:{n:'Shed Antler',a:'🦌',d:'Your first attack in each fight deals 6 more damage.'},
+ claw:{n:'Grizzly Claw',a:'🐾',d:'Your attacks deal 3 more damage to Exposed enemies.'},
+ spring:{n:'Hot Spring Stone',a:'♨️',d:'At the start of each turn, heal 1 HP.'},
+ cloudberry:{n:'Cloudberries',a:'🍓',d:'Campfires also give +3 Max HP.'},
+ compass:{n:'North Star Compass',a:'🧭',d:'Once per run, when you would be knocked out, survive with 20 HP instead.'}
+};
+const has=k=>!!(R&&R.charms.includes(k));
+function gainCharm(k){setTimeout(()=>sfx('charm'),250);R.charms.push(k);if(k==='honey'){P.max+=10;P.hp+=10}renderCharms(k)}
+function randomCharm(){const left=Object.keys(CHARMS).filter(k=>!CHARMS[k].start&&!R.charms.includes(k));return left.length?left[rnd(left.length)]:null}
+const charmBtn=k=>`<button class="charm" data-charm="${k}" title="${CHARMS[k].n}: ${CHARMS[k].d}">${CHARMS[k].a}</button>`;
+function renderCharms(ping){const h=R?R.charms.map(charmBtn).join(''):'';$('#charms').innerHTML=h;$('#mcharms').innerHTML=h;
+ if(ping)document.querySelectorAll(`[data-charm="${ping}"]`).forEach(b=>b.classList.add('ping'))}
+const newCharmHTML=k=>`<div class="newcharm">${charmBtn(k)}<div><b>${CHARMS[k].n}</b><br>${CHARMS[k].d}</div></div>`;
+const STARTER2=['jackal-bite','jackal-bite','mongoose-strike','secretary-kick','tortoise-shell','tortoise-shell','tortoise-shell','tortoise-shell','leopard-ambush','weaver-nest','aardvark-dig'];
+const STARTER3=['ocelot-swipe','ocelot-swipe','dart-frog-double','harpy-dive','armadillo-curl','armadillo-curl','armadillo-curl','armadillo-curl','jaguar-ambush','toucan-forage','sloth-hang'];
+const STARTER4=['orca-bite','orca-bite','barracuda-dart','frigatebird-dive','sea-turtle-shell','sea-turtle-shell','sea-turtle-shell','sea-turtle-shell','tiger-shark-ambush','puffin-fishing','octopus-ink'];
+const STARTER=['husky-bite','husky-bite','ermine-flurry','goshawk-dive','lemming-burrow','lemming-burrow','lemming-burrow','lemming-burrow','marten-ambush','jay-cache','beaver-dam'];
+const POOLS={boreal:{common:[],uncommon:[],rare:[]},savannah:{common:[],uncommon:[],rare:[]},rainforest:{common:[],uncommon:[],rare:[]},marine:{common:[],uncommon:[],rare:[]}};
+for(const [k,v] of Object.entries(CARDS))if(!v.up&&POOLS[v.b||'boreal'][v.r])POOLS[v.b||'boreal'][v.r].push(k);
+const POOL=new Proxy({},{get:(_,r)=>POOLS[BIOMES[R?R.ch||0:0].key][r]});
+const FOES={
+ saw:{n:'Chainsaw Bot',a:'🤖',hp:34,moves:[{nm:'Buzz',atk:4,x:2},{nm:'Sawdust',shk:1,atk:3},{nm:'Buzz',atk:4,x:2}]},
+ raccoon:{n:'Raccoon Foreman',a:'🦝',hp:30,moves:[{nm:'Stop Sign',ally:8},{nm:'Hard Hat Bonk',atk:6}]},
+ dozer:{n:'Bulldozer',a:'🚜',hp:60,moves:[{nm:'Rev Up',str:2},{nm:'Plow',atk:14},{nm:'Plow',atk:14}]},
+ truck:{n:'Timber Truck',a:'🚛',hp:70,elite:1,moves:[{nm:'Rumble',atk:5},{nm:'Load Logs',atk:6,blk:6},{nm:'Log Drop',atk:20}]},
+ drone:{n:'Snare Drone',a:'🚁',hp:26,moves:[{nm:'Drop Snare',atk:5,shk:1},{nm:'Hover',blk:8},{nm:'Dive Bomb',atk:9}]},
+ fatcat:{n:'Fat Cat Developer',a:'😼',hp:32,moves:[{nm:'Hostile Takeover',allyStr:2},{nm:'Briefcase Bash',atk:7},{nm:'Bribe the Crew',allBlk:6}]},
+ pipe:{n:'Pipeline Crawler',a:'🐍',hp:42,moves:[{nm:'Oil Leak',shk:2,atk:4},{nm:'Coil',blk:10},{nm:'Crush',atk:12}]},
+ drill:{n:'Drill Rig',a:'🏗️',hp:56,moves:[{nm:'Pressure Up',str:3},{nm:'Drill',atk:4,x:3},{nm:'Bore Down',atk:15}]},
+ harvester:{n:'Clear-Cut Harvester',a:'🪚',hp:75,elite:1,moves:[{nm:'Strip Bark',atk:6,exp:2},{nm:'Fell',atk:18},{nm:'Stack Logs',blk:14,str:2}]},
+ poacher:{n:'Poacher Bot',a:'🎯',hp:38,moves:[{nm:'Net Launcher',atk:5,shk:1},{nm:'Bear Trap',atk:9},{nm:'Camouflage',blk:9}]},
+ sprayer:{n:'Herbicide Sprayer',a:'🧪',hp:44,moves:[{nm:'Weed Killer',atk:3,x:2,exp:1},{nm:'Tank Up',blk:8,str:1},{nm:'Toxic Mist',atk:8}]},
+ tycoon:{n:'Timber Tycoon',a:'🎩',hp:100,boss:1,moves:[{nm:'Hostile Takeover',atk:7,x:2},{nm:'Board Meeting',blk:14,str:2},{nm:'Clear-Cut',atk:18},{nm:'Bribe Officials',blk:10,shk:2}]},
+ fencer:{n:'Fence Driver',a:'🚧',hp:51,moves:[{nm:'Post Pound',atk:10},{nm:'Barbed Wire',blk:9,shk:1},{nm:'Post Pound',atk:10}]},
+ jeep:{n:'Trophy Hunter Jeep',a:'🚙',hp:60,moves:[{nm:'Spotlight',atk:6,exp:2},{nm:'Rifle Rack',atk:7,x:2},{nm:'Floor It',blk:12}]},
+ pump:{n:'Water Thief',a:'🚰',hp:66,moves:[{nm:'Drain',atk:8,str:1},{nm:'Pump Up',blk:18},{nm:'Pressure Spray',atk:15}]},
+ duster:{n:'Crop Duster',a:'🛩️',hp:42,moves:[{nm:'Pesticide',atk:4,x:3},{nm:'Loop',blk:9},{nm:'Dive Bomb',atk:14}]},
+ lawyer:{n:'Land Grab Lawyer',a:'💼',hp:48,moves:[{nm:'Eviction Notice',atk:6,shk:2},{nm:'Fine Print',allyStr:2},{nm:'Gavel',atk:13}]},
+ combine:{n:'Mega Combine',a:'🌾',hp:122,elite:1,moves:[{nm:'Thresh',atk:8,x:2},{nm:'Harvest',blk:21,str:2},{nm:'Reap',atk:28}]},
+ titan:{n:'Thirst Titan',a:'🏭',hp:165,boss:1,moves:[{nm:'Siphon',atk:14,blk:9},{nm:'Geyser',atk:7,x:3},{nm:'Drought',shk:2,blk:9},{nm:'Pressure Up',str:2,blk:15}]},
+ torch:{n:'Slash-and-Burn Bot',a:'🔥',hp:70,moves:[{nm:'Flamethrower',atk:6,x:3},{nm:'Scorch',atk:12},{nm:'Smoke Screen',blk:14,shk:1}]},
+ smuggler:{n:'Mahogany Smuggler',a:'🚛',hp:80,moves:[{nm:'Log Swing',atk:18},{nm:'Hide the Evidence',blk:20},{nm:'Ram',atk:12,shk:1}]},
+ dredge:{n:'Gold Dredge',a:'⛏️',hp:84,moves:[{nm:'Mercury Spill',atk:8,exp:2},{nm:'Dredge',atk:14,str:1},{nm:'Silt Wall',blk:18}]},
+ palm:{n:'Palm Oil Planter',a:'🌴',hp:60,moves:[{nm:'Seed Barrage',atk:4,x:4},{nm:'Monoculture',allyStr:2,allBlk:8},{nm:'Uproot',atk:14}]},
+ rancher:{n:'Cattle Baron Bot',a:'🐂',hp:90,moves:[{nm:'Stampede',atk:22},{nm:'Lasso',atk:8,shk:2},{nm:'Brand',blk:16,str:2}]},
+ trawler:{n:'Bottom Trawler',a:'🚢',hp:96,moves:[{nm:'Drag Net',atk:7,x:3},{nm:'Scrape the Seabed',atk:16,exp:1},{nm:'Haul In',blk:20}]},
+ whaler:{n:'Harpoon Whaler',a:'🎯',hp:104,moves:[{nm:'Harpoon',atk:22},{nm:'Reel In',atk:10,shk:2},{nm:'Armor Plating',blk:20,str:2}]},
+ slick:{n:'Oil Slick Bot',a:'🛢️',hp:84,moves:[{nm:'Crude Splash',atk:11,exp:2},{nm:'Ooze',atk:4,x:4},{nm:'Slick Shield',blk:22}]},
+ barge:{n:'Plastic Barge',a:'🛳️',hp:76,moves:[{nm:'Six-Pack Snare',atk:10,shk:2},{nm:'Dump Trash',allyStr:2,allBlk:10},{nm:'Bottle Barrage',atk:5,x:4}]},
+ finner:{n:'Fin Hunter',a:'🔪',hp:88,moves:[{nm:'Fin Slicer',atk:20},{nm:'Chum the Water',atk:8,exp:2},{nm:'Speedboat',blk:18,str:1}]},
+ rig:{n:'Deep Sea Oil Rig',a:'🏗️',hp:190,elite:1,moves:[{nm:'Gusher',atk:10,x:3},{nm:'Drill Deeper',blk:34,str:2},{nm:'Blowout',atk:36}]},
+ kraken:{n:'Petro Kraken',a:'🐙',hp:300,boss:1,moves:[{nm:'Crude Lash',atk:30},{nm:'Tentacle Sweep',atk:11,x:3},{nm:'Shareholder Shield',blk:30,str:3},{nm:'Ink Spill',shk:2,blk:15}]},
+ damcrawler:{n:'Dam Crawler',a:'🧱',hp:135,elite:1,moves:[{nm:'Floodgate',atk:9,x:3},{nm:'Reservoir',blk:28,str:2},{nm:'Spillway',atk:30}]},
+ chairman:{n:'Blaze Chairman',a:'🏢',hp:220,boss:1,moves:[{nm:'Hostile Fire',atk:22},{nm:'Quarterly Burn',atk:8,x:3},{nm:'Golden Parachute',blk:24,str:3},{nm:'Smokescreen',shk:2,blk:12}]},
+ baron:{n:'Smokestack Baron',a:'🏭',hp:100,boss:1,moves:[{nm:'Belch Smog',smog:2,blk:10},{nm:'Smoke Punch',atk:12},{nm:'Soot Storm',atk:4,x:3},{nm:'Stoke Furnace',str:2,blk:8}]}
+};
+
+let P,B=null,R=null;
+const S=(u,k)=>u.s[k]||0;
+const alive=()=>B.foes.filter(e=>e.hp>0);
+const packB=()=>S(P,'howl')+(has('tooth')?1:0);
+const kw=t=>t.replace(/\b(Block|Exposed|Shaken|Chill|Ferocity|Thorns|Release|Pack|Pounce|Unplayable)\b/g,'<b>$1</b>');
+const ART_POS={}; // focus point when the square art is cropped
+const artHTML=(id,a)=>ART.has(id)?`<img src="art/${id}.jpg" alt="" draggable="false"${ART_POS[id]?` style="object-position:${ART_POS[id]}"`:''}>`:`<span>${a}</span>`;
+const spriteHTML=(id,a)=>SPRITES.has(id)?`<img src="art/sprites/${id}.png" alt="" draggable="false">`:`<span>${a}</span>`;
+// Multi-word names always take two balanced rows so they stay readable
+const twoRows=n=>{const w=n.split(' ');if(w.length<2)return n;let best=1,bl=1e9;for(let i=1;i<w.length;i++){const l=Math.max(w.slice(0,i).join(' ').length,w.slice(i).join(' ').length);if(l<bl){bl=l;best=i}}return w.slice(0,best).join(' ')+'<br>'+w.slice(best).join(' ')};
+const cardHTML=(id,cls='',attr='')=>{const d=CARDS[id];return `<div class="card ${d.t} r-${d.r} ${d.d.length>36?'long':''} ${d.up?'upg':''} ${cls}" ${attr}>${d.c==null?'':`<div class="cost">${d.c}</div>`}<div class="cn"><span>${twoRows(d.n)}</span></div><div class="art">${artHTML(baseId(id),d.a)}</div><div class="tx"><span>${kw(d.d)}</span></div><div class="ty">${TYPE[d.t]}${d.pack?' · Pack':''}</div></div>`};
+
+// ---- effects queue ----
+const Q=[];
+const fx=(u,t,c='')=>Q.push([u.id,t,c]);
+const shake=u=>Q.push([u.id,null,'hit']);
+function flush(){const n={};for(const [id,t,c] of Q.splice(0)){const el=document.getElementById(id);if(!el)continue;
+ if(t==null){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);continue}
+ const k=n[id]=(n[id]||0)+1;const r=el.querySelector('.sprite').getBoundingClientRect();const d=document.createElement('div');
+ d.className='num '+c;d.textContent=t;d.style.left=(r.left+r.width/2+((k%3)-1)*22)+'px';d.style.top=(r.top+r.height*.15+(c==='s'||c==='c'?-24:0))+'px';d.style.animationDelay=(k-1)*120+'ms';
+ $('#fx').appendChild(d);setTimeout(()=>d.remove(),1100+k*120)}}
+
+// ---- rules ----
+const smogInHand=()=>B.hand.filter(c=>c.id==='smog').length;
+function calc(src,dst,base){let d=base+S(src,'fer');if(src===P&&has('claw')&&S(dst,'exp'))d+=3;if(src===P&&B&&B.antlerNow)d+=6;if(src.smogBonus)d+=src.smogBonus();if(S(src,'shk')||S(src,'chill'))d=Math.floor(d*.75);if(S(dst,'exp'))d=Math.floor(d*1.5);return Math.max(0,d)}
+function damage(dst,d,pierce,src){const b=pierce?0:Math.min(dst.block,d);dst.block-=b;const h=d-b;sfx(h>0?(dst===P?'hurt':'hit'):'block');const wasAlive=dst.hp>0;dst.hp=Math.max(0,dst.hp-h);if(wasAlive&&dst.hp<=0&&dst!==P)setTimeout(()=>sfx('ko'),120);if(dst===P&&P.hp<=0&&has('compass')&&!R.compassUsed){R.compassUsed=1;P.hp=20;fx(P,'Compass! 20 HP','h')}fx(dst,h>0?'-'+h:'Blocked',h>0?'':'b');shake(dst);
+ if(dst===P&&src&&S(P,'thorns')&&src.hp>0)damage(src,S(P,'thorns'))}
+function hit(e,base,times=1,pierce=0){for(let i=0;i<times;i++){if(e.hp<=0)break;damage(e,calc(P,e,base),pierce)}}
+function gainBlock(n){sfx('shield');P.block+=n;fx(P,'+'+n+' Block','b')}
+function heal(n){sfx('heal');const h=Math.min(n,P.max-P.hp);P.hp+=h;fx(P,'+'+h+' HP','h')}
+function apply(u,k,n){if(k!=='dam')sfx('status');u.s[k]=S(u,k)+n;fx(u,'+'+n+' '+STAT[k][0],k==='chill'?'c':'s')}
+function draw(n){for(let i=0;i<n;i++){if(B.hand.length>=10)break;if(!B.draw.length){if(!B.disc.length)break;B.draw=shuffle(B.disc);B.disc=[]}const c=B.draw.pop();B.fresh.add(c.u);B.hand.push(c)}}
+function tick(u){for(const k of ['shk','exp','chill'])if(u.s[k]){u.s[k]--;if(!u.s[k])delete u.s[k]}}
+function intentDesc(e){const m=e.moves[e.mi],p=[];if(m.atk!=null)p.push(`attack for ${calc(e,P,m.atk)}${m.x?' × '+m.x:''}`);if(m.blk)p.push(`gain ${m.blk} Block`);if(m.ally)p.push(`give an ally ${m.ally} Block`);if(m.str)p.push(`gain ${m.str} Ferocity`);if(m.shk)p.push(`make you Shaken for ${m.shk} turn${m.shk>1?'s':''}`);if(m.exp)p.push(`make you Exposed for ${m.exp} turns`);if(m.allyStr)p.push(`give every enemy ${m.allyStr} Ferocity`);if(m.allBlk)p.push(`give every enemy ${m.allBlk} Block`);if(m.smog)p.push(`add ${m.smog} Smog cards to your deck`);return `${e.n} will use ${m.nm}: ${p.join(', ')}.`}
+function intentHTML(e){const m=e.moves[e.mi];let h='';if(m.atk!=null)h+=`<span class="ia">${ICON.sword}${calc(e,P,m.atk)}${m.x?'×'+m.x:''}</span>`;if(m.blk||m.ally||m.allBlk)h+=`<span class="ibk">${ICON.shield}</span>`;if(m.str||m.allyStr)h+=`<span class="iu">${ICON.up}</span>`;if(m.shk||m.exp)h+=`<span class="id">${ICON.drop}</span>`;if(m.smog)h+=`<span class="ism">${ICON.cloud}</span>`;return h}
+
+// ---- rendering ----
+const say=t=>{$('#msg').textContent=t};
+function banner(t){const b=$('#banner');b.textContent=t;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
+function unitHTML(u,cls,key){return `<div class="unit ${cls}" id="${u.id}" data-id="${u.id}"><div class="intent"></div><div class="sprite">${spriteHTML(key,u.a)}</div><div class="plat"></div><div class="bar"><i></i><span></span><b class="blk"></b></div><div class="st"></div><div class="nm">${u.n}</div></div>`}
+function buildField(){$('#heroSlot').innerHTML=unitHTML(P,'hero','scout');$('#foes').innerHTML=B.foes.map(e=>unitHTML(e,'foe'+(e.boss||e.elite?' big-u':''),e.key)).join('')}
+function updateUnit(u){const el=document.getElementById(u.id);if(!el)return;
+ el.querySelector('.bar i').style.width=`calc(${u.hp/u.max*100}% - 2px)`;el.querySelector('.bar span').textContent=`${u.hp} / ${u.max}`;
+ const bk=el.querySelector('.blk');bk.textContent=u.block;bk.style.display=u.block?'':'none';el.querySelector('.bar').classList.toggle('blocked',u.block>0);
+ el.querySelector('.st').innerHTML=Object.entries(u.s).map(([k,v])=>`<span class="s-${k}" title="${STAT[k][1].replace('X',v)}">${STAT[k][0]} ${v}</span>`).join('');
+ if(u!==P){el.querySelector('.intent').innerHTML=u.hp>0?intentHTML(u):'';el.classList.toggle('dead',u.hp<=0);
+  const sel=B.sel!=null&&B.hand.find(c=>c.u===B.sel);el.classList.toggle('target',!!(sel&&CARDS[sel.id].tg&&u.hp>0))}}
+function renderRoute(){$('#route').innerHTML=`<div class="pill floor">Floor ${R.floor+1} / ${ROWS}</div>`}
+function renderHand(){const h=$('#hand'),n=B.hand.length,mid=(n-1)/2;let k=0;
+ h.innerHTML=B.hand.map((c,i)=>{const d=CARDS[c.id],ok=!B.busy&&d.c!=null&&d.c<=B.energy,fr=B.fresh.has(c.u);const rot=(i-mid)*(n>6?2.5:4),y=Math.abs(i-mid)**2*2.2;
+  return cardHTML(c.id,`${ok?'ok':'no'} ${B.sel===c.u?'sel':''} ${fr?'in':''}`,`data-i="${i}" style="transform:rotate(${rot}deg) translateY(${y}px);${fr?`animation-delay:${k++*80}ms`:''}"`)}).join('');
+ B.fresh.clear();const first=h.firstElementChild;if(first){const cw=first.offsetWidth,W=h.clientWidth-16;h.style.setProperty('--ov',Math.min(3,(W-n*cw)/(2*n))+'px')}}
+function render(){$('#hp').textContent=`${P.hp} / ${P.max}`;$('#dk').textContent=R?R.deck.length:STARTER.length;if(R)renderRoute();
+ if(!B)return;[P,...B.foes].forEach(updateUnit);$('#en').textContent=`${B.energy}/3`;$('#dc').textContent=B.draw.length;$('#xc').textContent=B.disc.length;$('#end').disabled=B.busy;renderHand()}
+
+// ---- battle flow ----
+function startBattle(keys){
+ B={foes:keys.map((k,i)=>{const f=FOES[k];const e={...f,key:k,id:'u'+i,max:f.hp,hp:f.hp,block:0,s:{},mi:(f.boss||f.elite)?0:rnd(f.moves.length)};if(k==='baron')e.smogBonus=()=>3*(B.busy?B.smogHeld:smogInHand());return e}),
+  draw:shuffle(R.deck.map((id,j)=>({id,u:j}))),hand:[],disc:[],exh:[],energy:3,turn:0,busy:true,sel:null,fresh:new Set(),uid:R.deck.length,smogHeld:0};
+ if(R&&R.tut){B.draw=R.deck.map((id,j)=>({id,u:j})).reverse();const e=B.foes[0];e.hp=e.max=24;e.mi=0;e.moves=[{nm:'Buzz',atk:7},{nm:'Buzz',atk:6},{nm:'Rev Up',blk:4}]}
+ P.block=0;P.s={};if(has('pinecone'))P.s.fer=1;$('#ov').hidden=true;buildField();say('');render();
+ const big=B.foes.find(e=>e.boss||e.elite);if(big)bossIntro(big).then(startTurn);else startTurn()}
+const QUIPS={baron:'Profits up, forests down!',tycoon:'Every tree has a price tag.',titan:'Every last drop is for sale.',chairman:'Burn it all. Bill it later.',kraken:'The ocean is just a really big pipeline.',rig:'Drill, baby, drill.',truck:'Clear the road, critters.',harvester:'Nothing grows back fast enough.',combine:'One crop. One owner.',damcrawler:'This river works for us now.'};
+async function bossIntro(e){const el=document.createElement('div');el.id='bossintro';el.className=e.boss?'boss':'elite';
+ el.innerHTML=`<div class="bi-sprite">${spriteHTML(e.key,e.a)}</div><div class="bi-band"><small>${e.boss?'Boss':'Elite'}</small><b>${e.n}</b><i>“${QUIPS[e.key]||'You picked the wrong forest.'}”</i></div>`;
+ document.body.appendChild(el);sfx(e.boss?'bossin':'elitein');const u=document.getElementById(e.id);if(u)u.style.opacity=0;
+ await new Promise(r=>setTimeout(r,e.boss?2300:1500));el.classList.add('out');if(u){u.style.opacity='';u.classList.add('land')}
+ await new Promise(r=>setTimeout(r,350));el.remove()}
+function startTurn(){P.block=0;B.energy=3;B.played=0;B.packed=0;B.turn++;delete P.s.thorns;const t1=B.turn===1;
+ if(S(P,'dam')){gainBlock(S(P,'dam'));delete P.s.dam}if(S(P,'stash')){B.energy+=S(P,'stash');delete P.s.stash}if(S(P,'watch'))gainBlock(S(P,'watch'));if(S(P,'mist'))alive().forEach(t=>apply(t,'chill',S(P,'mist')));if(S(P,'sting')){alive().forEach(t=>damage(t,S(P,'sting'),0));if(!alive().length){B.busy=true;render();flush();setTimeout(winBattle,900);return}}
+ if(t1&&has('birch'))gainBlock(8);if(has('moss'))gainBlock(2);if(has('spring')&&P.hp<P.max)heal(1);if(t1&&has('acorn'))B.energy++;
+ if(t1&&has('feather'))B.foes.forEach(e=>apply(e,'exp',1));
+ draw(5+S(P,'mig')+(t1&&has('snowshoe')?2:0));B.busy=false;banner('Your Turn');sfx('turn');render();flush();say('Tap a card to pick it up.')}
+async function play(i,tgt){const c=B.hand[i],d=CARDS[c.id];if(B.busy||d.c==null||d.c>B.energy)return;
+ const el=$('#hand').children[i];if(el){const r=el.getBoundingClientRect(),w=document.createElement('div');w.innerHTML=cardHTML(c.id);const g=w.firstElementChild;g.classList.add('fly');g.style.cssText+=`left:${r.left}px;top:${r.top}px;--cw:${el.offsetWidth}px`;$('#fx').appendChild(g);setTimeout(()=>g.remove(),500)}
+ const x={first:B.played===0,pack:B.packed>0};
+ sfx(d.t==='atk'?'swing':'card');B.energy-=d.c;B.hand.splice(i,1);B.sel=null;if(d.t==='atk'&&has('antler')&&!B.antlerUsed){B.antlerUsed=1;B.antlerNow=1}d.f(tgt,x);B.antlerNow=0;B.played++;if(d.pack)B.packed++;
+ (d.t==='pwr'||d.ex?B.exh:B.disc).push(c);say('');render();flush();
+ if(!alive().length){B.busy=true;render();await sleep(900);return winBattle()}
+ if(B.endNow){B.endNow=0;await sleep(400);endTurn()}}
+async function act(e){const m=e.moves[e.mi],el=document.getElementById(e.id);
+ if(m.atk!=null)for(let i=0;i<(m.x||1);i++){el.classList.remove('lunge');void el.offsetWidth;el.classList.add('lunge');await sleep(180);damage(P,calc(e,P,m.atk),0,e);render();flush();await sleep(280);if(P.hp<=0||e.hp<=0)return}
+ const cb=v=>S(e,'chill')?Math.floor(v*.75):v;
+ if(m.blk){e.block+=cb(m.blk);fx(e,'+'+cb(m.blk)+' Block','b')}
+ if(m.ally){const a=alive().find(o=>o!==e)||e;a.block+=cb(m.ally);fx(a,'+'+cb(m.ally)+' Block','b')}
+ if(m.str)apply(e,'fer',m.str);if(m.shk)apply(P,'shk',m.shk);if(m.exp)apply(P,'exp',m.exp);
+ if(m.allyStr)alive().forEach(a=>apply(a,'fer',m.allyStr));if(m.allBlk)alive().forEach(a=>{a.block+=cb(m.allBlk);fx(a,'+'+cb(m.allBlk)+' Block','b')});
+ if(m.smog){for(let i=0;i<m.smog;i++)B.disc.push({id:'smog',u:B.uid++});fx(P,'+'+m.smog+' Smog','s')}
+ render();flush()}
+async function endTurn(){if(!B||B.busy)return;B.busy=true;B.sel=null;B.smogHeld=smogInHand();B.disc.push(...B.hand);B.hand=[];tick(P);say('');render();await sleep(350);
+ for(const e of B.foes){if(e.hp<=0)continue;e.block=0;
+  await act(e);if(P.hp<=0){await sleep(600);return lose()}e.mi=(e.mi+1)%e.moves.length;tick(e);render();await sleep(380)}
+ if(!alive().length){await sleep(600);return winBattle()}startTurn()}
+
+// ---- run flow and screens ----
+const ov=h=>{const o=$('#ov');o.innerHTML=`<div class="panel">${h}</div>`;o.hidden=false;o.scrollTop=0};
+const storyImg=n=>`<div class="ko-art story"><img src="art/story/${n}.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><span class="ko-emoji">🐕🌲</span></div>`;
+const STORY=[['1-forest-home','The forest was home','For as long as anyone could remember, the great northern forest was home to everyone: wolves and woodchucks, moose and jays, and one scrappy dog named Scout.'],
+ ['2-machines-came','Then the machines came','Big companies looked at the trees and only saw lumber. They looked at the rivers and only saw profit. The bulldozers rolled in, and the forest began to disappear.'],
+ ['3-whole-world','It was happening everywhere','Across the world, the same greedy machines were draining the savannah, poisoning the seas and burning the rainforest, using up the planet\'s resources to make a few people richer.'],
+ ['4-scout-rallies','Scout makes a stand','Scout tied on a red bandana and called the animals together. If they stood as one pack, they could stop the machines and save the wild places, one forest at a time.']];
+function story(i=0,then='start'){const [img,h,t]=STORY[i],last=i===STORY.length-1;ov(`${storyImg(img)}<h2>${h}</h2><p>${t}</p><div class="dots">${STORY.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><button class="btn" data-act="${last?then:'story'}" data-i="${i+1}" data-then="${then}">${last?(then==='start'?'Start the run':'Back'):'Next'}</button> ${last?'':`<button class="btn alt" data-act="${then}">Skip</button>`}`);store.set('seenIntro',1)}
+function title(){ov(`<img class="logo" src="art/logo.png" alt="Wild Deck"><div class="sub">The Boreal Forest · The Savannah · The Rainforest · The Ocean</div>
+ <div class="hero-art">${['wolf-bite','grizzly-maul','moose-charge'].map(id=>cardHTML(id)).join('')}</div>
+ <p class="note">You start with a small deck of 11 cards. Animals like these join after you win a fight: pick 1 of 3.</p>
+ <p>Machines are tearing up the taiga. Pick your own path across the forest map: battles, encounters, treasure and campfires, then a boss. Beat it, and the journey continues to the Savannah, the Amazon and the Ocean.</p>
+ ${(()=>{const sv=store.get('run',null);return sv&&sv.v===1?`<button class="btn" data-act="cont">Continue run</button> <button class="btn alt" data-act="startNew">New run</button>`:`<button class="btn" data-act="start">Start run</button>`})()} <button class="btn alt" data-act="tut">Tutorial</button> <button class="btn alt" data-act="help">How to play</button> <button class="btn alt" data-act="storyT">Story</button> <button class="btn alt" data-act="ch2">Start at Chapter 2</button> <button class="btn alt" data-act="ch3">Start at Chapter 3</button> <button class="btn alt" data-act="ch4">Start at Chapter 4</button>
+ ${(()=>{const sv=store.get('run',null);return sv&&sv.v===1?`<p class="note">Saved run: floor ${sv.R.floor+1} of ${ROWS}, ${sv.P.hp} HP, ${sv.R.deck.length} cards. Starting a new run replaces it.</p>`:''})()}
+`)}
+const backBtn=()=>`<button class="btn" data-act="${paused?'pause':'close'}">${paused?'Back':'Got it'}</button>`;
+function help(){ov(`<h2>How to play</h2><div class="howto">
+ <p><b>Your turn.</b> You get 3 Energy and draw 5 cards. Each card's cost is in its gold coin. Tap a card to pick it up, then tap an enemy to play an attack, or tap the card again to play a skill or power. Tap End Turn when you're done; cards left in your hand are discarded.</p>
+ <p><b>Enemy turn.</b> The bubble over each enemy shows its next move: ${ICON.sword} attack (with damage), ${ICON.shield} Block, ${ICON.up} power up, ${ICON.drop} weaken you, ${ICON.cloud} add Smog. Tap an enemy to read its move in words.</p>
+ <p><b>Block</b> soaks up damage and disappears at the start of your next turn. Your HP carries over between fights.</p>
+ <p><b>The map.</b> Pick a path one stop at a time. Battle: a fight, then pick 1 of 3 new animals. Elite: a tougher fight with rarer animals. Encounter: a short story choice. Rest: heal, upgrade a card, or gain Max HP. Treasure: a charm and a rare animal. Boss: the Smokestack Baron or the Timber Tycoon.</p>
+ <p><b>Charms</b> are passive items, shown under your HP. Scout starts with a bandana; elites and treasure give more. Tap a charm to read it.</p></div>
+ <button class="btn alt" data-act="kw">Keywords</button> ${backBtn()}`)}
+const KWS=[
+ ['Exposed','#a0527a','Takes 50% more damage from attacks for X turns.','Husky Bite deals 6. Against an Exposed enemy it deals 9.'],
+ ['Shaken','#7a7d3a','Deals 25% less damage for X turns.','An attack of 12 becomes 9.'],
+ ['Chill','#3a8fc4','Deals 25% less damage and gains 25% less Block for X turns.','The Bulldozer\'s Plow drops from 14 to 10.'],
+ ['Ferocity','#c4452f','Attacks deal X more damage for the rest of the fight.','Ferocity 2 makes a 6 damage attack deal 8.'],
+ ['Thorns','#6b5a2e','When an enemy hits you, it takes X damage back. Ends at the start of your next turn.','Porcupine Quills gives Thorns 3.'],
+ ['Pack','#5a6f8f','Bonus if you already played another Pack card this turn. Pack cards say so on their bottom label.','Husky Bite, then Wolf Bite: Wolf Bite deals 8 instead of 5.'],
+ ['Pounce','#a3402c','Bonus if this is the first card you play this turn.','Lynx Pounce played first deals 11 instead of 7.'],
+ ['Ignores Block','#2f6f9e','Damage goes straight to HP, even if the enemy has Block.','Silent Owl.'],
+ ['Release','#7a5a35','The animal is set free: the card leaves your deck for the rest of this fight.','Hibernate.'],
+ ['Power','#8c5bb8','Played once and stays in effect for the rest of the fight.','Howl at the Moon, Caribou Migration.'],
+ ['Howl','#5a6f8f','Your Pack cards deal X more damage.','From Howl at the Moon.'],
+ ['Dam','#8a6a3a','Gain X Block at the start of your next turn.','From Beaver Dam.'],
+ ['Migration','#8c5bb8','Draw X extra cards at the start of each turn.','From Caribou Migration.'],
+ ['Watch','#c08a2e','Gain X Block at the start of each of your turns.','From Giraffe Watch.'],
+ ['Stash','#b5652a','Gain X extra Energy at the start of your next turn.','From Red Squirrel Stash.'],
+ ['Smog','#5b5e66','An unplayable card the Smokestack Baron adds to your deck. Each Smog in your hand makes him hit 3 harder.','Play other cards fast and keep your hand moving.']];
+function keywords(){ov(`<h2>Keywords</h2><div class="kwl">${KWS.map(([n,c,d,x])=>`<div><span style="background:${c}">${n}</span><p>${d}<small>${x}</small></p></div>`).join('')}</div><button class="btn alt" data-act="help">How to play</button> ${backBtn()}`)}
+function pauseMenu(){paused=true;ov(`<h2>Paused</h2><div class="pmenu"><button class="btn" data-act="resume">Resume</button><button class="btn alt" data-act="help">How to play</button><button class="btn alt" data-act="kw">Keywords</button><button class="btn alt" data-act="tutP">Tutorial</button><button class="btn alt" data-act="deck">Your deck</button><button class="btn alt" data-act="charms">Your charms</button><div class="tog"><button class="btn alt" data-act="tsfx">Sound: ${OPT.sfx?'On':'Off'}</button><button class="btn alt" data-act="tmus">Music: ${OPT.music?'On':'Off'}</button></div><button class="btn alt" data-act="restart">Restart run</button><button class="btn alt" data-act="quitY">Save and quit</button></div>`)}
+function charmList(){ov(`<h2>Your charms</h2><div class="clist">${R.charms.map(k=>`<div>${charmBtn(k)}<p><b>${CHARMS[k].n}</b><br>${CHARMS[k].d}</p></div>`).join('')}</div><p class="note">Elites and treasure caches give new charms.</p><button class="btn" data-act="pause">Back</button>`)}
+function resume(){paused=false;$('#ov').hidden=true}
+function confirmBox(t,act,sub){ov(`<h2>${t}</h2><p>${sub||"This run's progress will be lost."}</p><button class="btn" data-act="${act}">Yes</button> <button class="btn alt" data-act="pause">No, go back</button>`)}
+const newHero=()=>({id:'up',n:'Scout',a:'🐕',hp:60,max:60,block:0,s:{}});
+
+// ---- forest map (branching paths, like the map mockup) ----
+const ROWS=8,COLS=4;
+const PAWP='<ellipse cx="12" cy="16.5" rx="5.5" ry="4.5"/><circle cx="5" cy="10" r="2.4"/><circle cx="9.3" cy="5.5" r="2.4"/><circle cx="14.7" cy="5.5" r="2.4"/><circle cx="19" cy="10" r="2.4"/>';
+const SW1='<path d="M2.5 2.5h3.5l10 10-3.5 3.5-10-10z"/><path d="M11.5 17.5l6-6 1.6 1.6-6 6z"/><path d="M16.6 16.6l2.6 2.6-1.6 1.6-2.6-2.6z"/><circle cx="20.3" cy="20.3" r="1.6"/>';
+const SWORDS=SW1+'<g transform="matrix(-1 0 0 1 24 0)">'+SW1+'</g>';
+const MAPICON={battle:SWORDS,elite:SWORDS,encounter:PAWP,rest:'<path fill-rule="evenodd" d="M12 3 2 21h20zM12 11l-3 10h6z"/>',treasure:'<path fill-rule="evenodd" d="M3 9h18v11H3zM10 12h4v4h-4z"/><path d="M5 4h14l2 4H3z"/>',boss:'<path fill-rule="evenodd" d="M3 3l4 4h10l4-4v10a9 8 0 0 1-18 0zM8 11l3 2-3 1zM16 11l-3 2 3 1z"/>'};
+const NODE={battle:['Battle','#c9452f','#fff6de'],elite:['Elite','#5a140e','#ffb08a'],encounter:['Encounter','#6f9e4c','#fff6de'],rest:['Rest','#e8a43a','#4a2a05'],treasure:['Treasure','#f2c14e','#5a3510'],boss:['Boss','#2a100c','#ff6a4d']};
+const FIGHTS=[[['saw'],['raccoon'],['drone'],['poacher']],[['raccoon','saw'],['dozer'],['fatcat','drone'],['pipe'],['sprayer'],['poacher','drone']],[['dozer','raccoon'],['saw','raccoon'],['drill'],['fatcat','pipe'],['drone','drone'],['sprayer','poacher'],['sprayer','raccoon']]];
+const FIGHTS2=[[['fencer'],['duster'],['jeep']],[['lawyer','fencer'],['pump'],['jeep','duster'],['duster','duster']],[['pump','lawyer'],['jeep','fencer'],['duster','pump'],['lawyer','jeep']]];
+const FIGHTS3=[[['torch'],['palm'],['smuggler']],[['palm','torch'],['dredge'],['rancher'],['smuggler','palm']],[['rancher','palm'],['dredge','torch'],['smuggler','torch'],['rancher','smuggler']]];
+const FIGHTS4=[[['barge'],['slick'],['finner']],[['barge','slick'],['trawler'],['whaler'],['finner','barge']],[['whaler','barge'],['trawler','slick'],['finner','slick'],['whaler','finner']]];
+const BIOMES=[{key:'boreal',name:'The Boreal Forest',bg:'boreal-battle.jpg',starter:STARTER,fights:FIGHTS,elites:['truck','harvester'],bosses:['baron','tycoon'],next:"The machines are gone and the Boreal animals are coming home. But far to the south, Thirst Corp is draining the savannah's rivers dry, and the lions, elephants and zebras are running out of water."},
+ {key:'savannah',name:'The Savannah',bg:'savannah-battle.jpg',starter:STARTER2,fights:FIGHTS2,elites:['combine'],bosses:['titan'],next:"The savannah's rivers run free again. But deep in the Amazon, the Blaze Chairman is burning the rainforest to clear land for cattle, palm oil and gold. Jaguars, sloths and macaws are fleeing the smoke."},
+ {key:'rainforest',name:'The Rainforest',bg:'rainforest-battle.jpg',starter:STARTER3,fights:FIGHTS3,elites:['damcrawler'],bosses:['chairman'],next:"The Amazon breathes again. But out at sea, the Petro Kraken is drilling the ocean floor and choking the reefs with oil and plastic. Whales, turtles and seabirds are running out of clean water."},
+ {key:'marine',name:'The Ocean',bg:'marine-battle.jpg',starter:STARTER4,fights:FIGHTS4,elites:['rig'],bosses:['kraken']}];
+const biome=()=>BIOMES[R?R.ch||0:0];
+function setScene(){const b=biome();document.documentElement.style.setProperty('--bgimg',`url(art/${b.bg})`);$('#mtitle').innerHTML=`Chapter ${(R?R.ch||0:0)+1}<b>${b.name}</b>`}
+const fightFor=(r,ch)=>{const p=BIOMES[ch].fights[r<1?0:r<4?1:2];return p[rnd(p.length)]};
+function pickType(r){const x=Math.random();
+ if(r===0)return 'battle';if(r===ROWS-2)return 'rest';
+ if(r===1)return x<.6?'battle':'encounter';
+ if(r===2)return x<.4?'battle':x<.8?'encounter':'treasure';
+ if(r===3)return x<.45?'battle':x<.75?'rest':'encounter';
+ if(r===4)return x<.35?'treasure':x<.65?'encounter':'battle';
+ return x<.5?'elite':'battle'}
+function genMap(ch=0){const nodes={},K=(r,c)=>r+'-'+c,BM=BIOMES[ch];
+ const add=(r,c)=>nodes[K(r,c)]||(nodes[K(r,c)]={id:K(r,c),r,c,next:[],jx:Math.random()-.5,jy:Math.random()-.5});
+ const starts=shuffle([0,1,2,3]);
+ for(let p=0;p<4;p++){let c=p<3?starts[p]:rnd(COLS);
+  for(let r=0;r<ROWS-1;r++){const n=add(r,c);
+   if(r===ROWS-2){if(!n.next.includes('boss'))n.next.push('boss');break}
+   let nc=Math.max(0,Math.min(COLS-1,c+rnd(3)-1));
+   if(nc!==c&&nodes[K(r,nc)]&&nodes[K(r,nc)].next.includes(K(r+1,c)))nc=c; // no crossing paths
+   if(!n.next.includes(K(r+1,nc)))n.next.push(K(r+1,nc));c=nc}}
+ for(const n of Object.values(nodes)){n.type=pickType(n.r);if(n.type==='battle')n.foes=fightFor(n.r,ch);if(n.type==='elite')n.foes=[BM.elites[rnd(BM.elites.length)]]}
+ nodes.boss={id:'boss',r:ROWS-1,c:(COLS-1)/2,next:[],type:'boss',foes:[BM.bosses[rnd(BM.bosses.length)]],jx:0,jy:0};
+ return nodes}
+const avail=()=>R.cur?R.map[R.cur].next:Object.values(R.map).filter(n=>n.r===0).map(n=>n.id);
+function showMap(){setScene();saveRun();if(AC)music.set('calm');$('#ov').hidden=true;$('#map').hidden=false;drawMap()}
+function drawMap(){const m=$('#map');if(m.hidden||!R)return;$('#mhp').textContent=`${P.hp} / ${P.max}`;$('#mdk').textContent=R.deck.length;
+ const w=$('#mwrap'),W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;const hor=W>H*1.15;
+ const rr=Math.max(15,Math.min(25,Math.min(hor?H/COLS:W/COLS,hor?W/ROWS:H/ROWS)*.28)),pad=Math.max(rr*2.2+6,Math.min(56,Math.min(W,H)*.1));
+ const pos=n=>{const a=n.r/(ROWS-1),b=(n.c+.5)/COLS,sa=(hor?W:H)-2*pad,sb=(hor?H:W)-2*pad,ja=n.jy*.3*sa/(ROWS-1),jb=n.jx*.5*sb/COLS;
+  return hor?[pad+a*sa+ja,pad+b*sb+jb]:[pad+b*sb+jb,H-pad-a*sa+ja]};
+ const av=new Set(avail()),N=Object.values(R.map),vis=new Set(R.visited);let e='',g='';
+ for(const n of N)for(const id of n.next){const [x1,y1]=pos(n),[x2,y2]=pos(R.map[id]);
+  e+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="pth ${vis.has(n.id)&&vis.has(id)?'on':''} ${n.id===R.cur&&av.has(id)?'nx':''}"/>`}
+ for(const n of N){const [x,y]=pos(n),r0=n.type==='boss'?rr*1.5:rr,[lab,bg,fg]=NODE[n.type];
+  const st=vis.has(n.id)?'done':av.has(n.id)?'avail':'locked';
+  g+=`<g class="mn ${st} t-${n.type}" data-id="${n.id}" transform="translate(${x} ${y})"><title>${lab}</title><g class="tok"><circle class="ring" r="${r0+4}" fill="#6b4423"/><circle r="${r0}" fill="${bg}" stroke="#f6e6c2" stroke-width="3"/><svg x="${-r0*.6}" y="${-r0*.6}" width="${r0*1.2}" height="${r0*1.2}" viewBox="0 0 24 24" fill="${fg}">${MAPICON[n.type]}</svg></g></g>`}
+ if(R.cur){const [x,y]=pos(R.map[R.cur]);g+=`<g transform="translate(${x} ${y-rr-30})"><g class="scout-in"><clipPath id="scc"><circle r="18"/></clipPath><circle r="22" fill="#ffd34d" stroke="#6b4423" stroke-width="2"/><image href="art/scout-face.jpg" x="-18" y="-18" width="36" height="36" clip-path="url(#scc)"/><path d="M-7 21h14l-7 9z" fill="#ffd34d"/></g></g>`}
+ const sv=$('#msvg');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=e+g;
+ $('#mhint').textContent=R.cur?'Choose where Scout goes next.':'Choose a starting path. Paths only go forward.'}
+function enterNode(id){sfx('step');const n=R.map[id];if(n.foes&&AC)music.set(n.type==='boss'?'boss':'battle');R.cur=id;R.visited.push(id);R.floor=n.r;$('#map').hidden=true;render();
+ if(n.foes)startBattle(n.foes);else if(n.type==='rest')restScreen();else if(n.type==='treasure')treasure();else encounter()}
+// ---- tutorial ----
+const TUTDECK=['husky-bite','lemming-burrow','goshawk-dive','husky-bite','jay-cache','ermine-flurry','lemming-burrow','husky-bite','lemming-burrow','goshawk-dive','lemming-burrow'];
+const TUT=[
+ {t:'Welcome to your first fight! Scout is on the left. The machine is on the right. Bring its HP bar to 0 to win.',hl:'#foes .unit'},
+ {t:'This orb is your Energy. You get 3 every turn. Each card costs the number in its top corner.',hl:'#en'},
+ {t:'Tap Husky Bite to pick it up, then tap the Chainsaw Bot to bite it.',hl:'#hand',wait:()=>B.played>=1},
+ {t:'See the icon above the bot? That is its intent: what it will do on its next turn. It is about to attack.',hl:'#foes .intent'},
+ {t:'Now play Lemming Burrow: tap it, then tap it again. It gives Block, which soaks up damage until your next turn.',hl:'#hand',wait:()=>P.block>0},
+ {t:'You have 1 Energy left. Play Goshawk Dive on the bot, then tap End Turn.',hl:'#end',wait:()=>B.turn>=2},
+ {t:'Your Block absorbed the hit! Block wears off at the start of your turn, so gain it when an attack is coming.'},
+ {t:'Goshawk Dive also gave the bot Chill, so it hits softer. Tap any unit to read its statuses. All keywords are listed in the pause menu.',hl:'#helpBtn'},
+ {t:'Canada Jay Cache costs 0 and draws a card. Now finish the bot off!',hl:'#hand',wait:()=>!alive().length}];
+let tutI=0,tutTimer=null;
+function startTutorial(then='title'){paused=false;$('#ov').hidden=true;$('#map').hidden=true;P=newHero();
+ R={deck:[...TUTDECK],ch:0,map:genMap(0),cur:null,floor:0,visited:[],evSeen:[],charms:[],tut:1,tutThen:then};R.cur=Object.keys(R.map)[0];
+ renderCharms();setScene();if(AC)music.set('battle');tutI=0;startBattle(['saw']);setTimeout(()=>tutShow(),700)}
+function tutShow(){let c=$('#coach');if(!c){c=document.createElement('div');c.id='coach';document.body.appendChild(c)}
+ document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));clearInterval(tutTimer);
+ const s=TUT[tutI];if(!s)return tutClose();
+ c.innerHTML=`<b class="step">Tutorial ${tutI+1} / ${TUT.length}</b>${s.t}<div class="row"><button class="sk" data-tut="skip">Skip tutorial</button>${s.wait?'<span class="wt">Your move…</span>':'<button class="nx" data-tut="next">Next</button>'}</div>`;
+ if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('tut-hl'));
+ if(s.wait)tutTimer=setInterval(()=>{if(!R||!R.tut)return clearInterval(tutTimer);if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('tut-hl'));if(s.wait()){clearInterval(tutTimer);tutI++;if(tutI<TUT.length)tutShow();else tutClose()}},250)}
+function tutClose(){clearInterval(tutTimer);const c=$('#coach');if(c)c.remove();document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'))}
+function tutEnd(done){tutClose();store.set('seenTut',1);const then=R&&R.tutThen;R=null;B=null;P=newHero();renderCharms();$('#heroSlot').innerHTML='';$('#foes').innerHTML='';$('#hand').innerHTML='';render();
+ if(!done){if(then==='start'){clearSave();newRun()}else title();return}
+ celebrate();ov(`<h2>Tutorial complete!</h2><p>That's the whole battle loop: spend Energy on animal cards, read the machines' intents, and Block before big hits.</p><p>After each win you'll pick a new animal for your deck, then choose your path across the map.</p><button class="btn" data-act="${then==='start'?'startTut':'start'}">Start a run</button> <button class="btn alt" data-act="title">Main menu</button>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tut]');if(!b)return;sfx('click');if(b.dataset.tut==='skip')tutEnd(false);else{tutI++;tutShow()}});
+function newRun(){P=newHero();R={deck:[...STARTER],ch:0,map:genMap(0),cur:null,floor:0,visited:[],evSeen:[],charms:['bandana']};renderCharms();setScene();B=null;$('#heroSlot').innerHTML='';$('#foes').innerHTML='';$('#hand').innerHTML='';render();showMap()}
+const next=()=>showMap();
+function saveRun(){if(!R||R.tut)return;store.set('run',{v:1,R:{...R,lastGain:null},P:{hp:P.hp,max:P.max},at:Date.now()})}
+function clearSave(){store.del('run')}
+function loadRun(){const sv=store.get('run',null);if(!sv||sv.v!==1)return false;try{P=newHero();P.hp=sv.P.hp;P.max=sv.P.max;R=sv.R;if(!R.charms)R.charms=['bandana'];if(R.ch==null)R.ch=0;B=null;
+ $('#heroSlot').innerHTML='';$('#foes').innerHTML='';$('#hand').innerHTML='';renderCharms();render();showMap();return true}catch(e){clearSave();return false}}
+
+// ---- screens ----
+function pickRarity(elite){const r=Math.random();return elite?(r<.3?'common':r<.8?'uncommon':'rare'):(r<.6?'common':r<.9?'uncommon':'rare')}
+function rewardOpts(elite){const out=[],n=has('amber')?4:3;let guard=0;while(out.length<n&&guard++<60){const p=POOL[pickRarity(elite)],id=p[rnd(p.length)];if(!out.includes(id))out.push(id)}return out}
+const choiceHTML=ids=>`<div class="choices pick">${ids.map(id=>`<div>${cardHTML(id,'','data-act="pick" data-id="'+id+'"')}<span class="rar">${CARDS[id].r[0].toUpperCase()+CARDS[id].r.slice(1)}</span></div>`).join('')}</div>`;
+function winBattle(){B.busy=true;if(R&&R.tut){sfx('fanfare');return setTimeout(()=>tutEnd(true),500)}const n=R.map[R.cur];music.set('calm');if(n.type==='boss'&&R.ch<BIOMES.length-1){sfx('fanfare');render();return chapterClear()}if(n.type==='boss'){sfx('fanfare');clearSave();render();celebrate(true);return ov(`<h1>The wild is saved!</h1>${storyImg('victory-final')}<p>${({baron:"The Smokestack Baron's chimneys go cold.",tycoon:"The Timber Tycoon's sawmill grinds to a halt.",titan:"The Thirst Titan's pumps sputter out.",chairman:"The Blaze Chairman's fires hiss out in the rain.",kraken:"The Petro Kraken sinks with its last barrel of oil. From the north woods to the savannah, the Amazon and the open ocean, the wild is breathing again."})[n.foes[0]]} Scout finished with ${P.hp} HP and a deck of ${R.deck.length} cards.</p><button class="btn" data-act="start">Play again</button>`)}
+ sfx('win');const el=n.type==='elite';let extra='';if(has('bandana')&&P.hp<P.max){const h=Math.min(5,P.max-P.hp);P.hp+=h;extra+=`<p class="note">🧣 Scout's Bandana: healed ${h} HP.</p>`}
+ if(el){const k=randomCharm();if(k){gainCharm(k);extra+=`<p>The machine dropped a charm!</p>`+newCharmHTML(k)}}render();
+ ov(`<h2>${el?'Elite defeated!':'Victory!'}</h2>${extra}<p>Choose an animal to join your deck.${el?' Elite fights offer rarer animals.':''}</p>${choiceHTML(rewardOpts(el))}<button class="btn alt" data-act="skip">Skip</button>`)}
+const cloud=()=>{if(has('cloudberry')){P.max+=3;P.hp+=3}};
+const restHeal=()=>Math.round(P.max*.3)+(has('salmon')?10:0);
+function celebrate(big){const c=document.createElement('div');c.className='confetti';const ems=['🍃','🌿','🌸','✨','🍂','🌼','🦋'];
+ for(let i=0;i<(big?70:40);i++){const e=document.createElement('i');e.textContent=ems[rnd(ems.length)];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(3+Math.random()*3)+'s';e.style.animationDelay=Math.random()*2.5+'s';e.style.fontSize=(14+Math.random()*16)+'px';c.appendChild(e)}
+ document.body.appendChild(c);setTimeout(()=>c.remove(),9000)}
+function chapterClear(){const k=randomCharm();if(k)gainCharm(k);const nb=BIOMES[R.ch+1],b=biome();const prev=[...new Set(nb.starter)].filter(id=>CARDS[id].t==='atk'||CARDS[id].r==='signature').slice(0,3);
+ celebrate();ov(`<h1>${b.name} breathes again!</h1>${storyImg('victory-chapter')}<p>${b.next}</p><p>Scout says goodbye to this pack and travels on alone. In ${nb.name.replace('The ','the ')}, Scout will need new friends: a fresh deck of local animals.</p><p class="note">Scout gains 30 Max HP, heals to full and keeps all charms.</p>${k?newCharmHTML(k):''}<div class="hero-art">${prev.map(id=>cardHTML(id)).join('')}</div><button class="btn" data-act="nextch">Travel to ${nb.name}</button>`)}
+function jumpCh(n){clearSave();newRun();R.ch=0;for(let i=1;i<n;i++)nextChapter()}
+function jumpCh2(){clearSave();newRun();R.ch=0;nextChapter()}
+function nextChapter(){R.ch++;R.deck=[...BIOMES[R.ch].starter];P.max+=30;P.hp=P.max;R.map=genMap(R.ch);R.cur=null;R.floor=0;R.visited=[];sfx('step');showMap()}
+function restScreen(){ov(`<h2>Campfire</h2><div class="big">🔥</div><p>Scout warms up by the fire. Pick one.</p><button class="btn" data-act="heal">Heal ${restHeal()} HP</button> <button class="btn alt" data-act="upgrade"${R.deck.some(canUp)?'':' disabled'}>Upgrade a card</button> <button class="btn alt" data-act="tough">+8 Max HP</button>`)}
+function upgradeScreen(){ov(`<h2>Upgrade a card</h2><p>Tap an animal to train it. Upgraded cards get a + and green name.</p><div class="grid">${R.deck.map((id,i)=>canUp(id)?cardHTML(id,'',`data-act="upsel" data-i="${i}"`):'').join('')}</div><button class="btn alt" data-act="rest">Back</button>`)}
+function upgradePreview(i){const id=R.deck[i];ov(`<h2>Upgrade ${CARDS[id].n}?</h2><div class="upg2">${cardHTML(id)}<span class="arrow">➜</span>${cardHTML(id+'+')}</div><button class="btn" data-act="upok" data-i="${i}">Upgrade</button> <button class="btn alt" data-act="upgrade">Pick another</button>`)}
+function treasure(){const k=randomCharm();if(k)gainCharm(k);const out=[];let guard=0;while(out.length<3&&guard++<60){const p=POOL[Math.random()<.65?'uncommon':'rare'],id=p[rnd(p.length)];if(!out.includes(id))out.push(id)}
+ ov(`<h2>Hidden cache!</h2>${k?'<p>You found a charm!</p>'+newCharmHTML(k):''}<p>The squirrels stashed something else, too. Choose an animal to join your deck.</p>${choiceHTML(out)}<button class="btn alt" data-act="skip">Leave it</button>`)}
+function upRandom(){const ix=R.deck.map((id,i)=>canUp(id)?i:-1).filter(i=>i>=0);if(!ix.length)return;const i=ix[rnd(ix.length)];R.deck[i]+='+';R.lastUp=R.deck[i]}
+function gainRandom(r){const p=POOL[r],id=p[rnd(p.length)];R.deck.push(id);R.lastGain=id}
+const EVENTS=[
+ {t:'Lingonberry patch',a:'🫐',d:'Frozen berries glitter under the snow. Scout sniffs them hopefully.',o:[['Eat them: heal 12 HP',()=>{P.hp=Math.min(P.max,P.hp+12)}],['Leave them for the birds',()=>{}]]},
+ {t:'Calf in the snowdrift',a:'🫎',d:'A moose calf is stuck in a deep drift. Its mother watches from the trees.',o:[['Dig it out: lose 6 HP, a random Uncommon animal joins you',()=>{P.hp=Math.max(1,P.hp-6);gainRandom('uncommon')}],['Walk on',()=>{}]]},
+ {t:"Trapper's cabin",a:'🛖',d:'An empty cabin with an old trap rusting by the door.',o:[['Free an animal: remove a card from your deck',()=>'remove'],['Rest inside: heal 6 HP',()=>{P.hp=Math.min(P.max,P.hp+6)}]]},
+ {t:'Abandoned logging camp',a:'🏚️',d:'Rusty trailers sit in a muddy clearing. Something glints inside one, but the floor looks rotten.',o:[['Search the trailers: lose 8 HP, find a charm',()=>{P.hp=Math.max(1,P.hp-8);const k=randomCharm();if(k){gainCharm(k);R.lastCharm=k}}],['Smash the chainsaws: upgrade a random card',()=>upRandom()]]},
+ {t:'Beaver pond',a:'🦫',d:'A beaver family is patching a dam the bulldozers cracked.',o:[['Help them: upgrade a random card',()=>upRandom()],['Take a cold swim: heal 10 HP',()=>{P.hp=Math.min(P.max,P.hp+10)}]]},
+ {t:'Wolf den',a:'🐺',d:'Hungry pups peek out of a den under the roots. The pack watches you closely.',o:[['Share your food: lose 5 HP, an upgraded Wolf Bite joins you',()=>{P.hp=Math.max(1,P.hp-5);R.deck.push('wolf-bite+');R.lastGain='wolf-bite+'}],['Back away slowly',()=>{}]]},
+ {t:'Old-growth spruce',a:'🌲',d:'A spruce older than any road stands alone among the stumps. Its roots make a dry, quiet hollow.',o:[['Rest in its roots: +6 Max HP',()=>{P.max+=6;P.hp+=6}],['Leave an offering: remove a card from your deck',()=>'remove']]},
+ {t:'Shrinking waterhole',b:'savannah',a:'💧',d:"Zebras and impalas crowd a waterhole that Thirst Corp's pipes are draining.",o:[['Dig a new channel: lose 6 HP, a random Uncommon animal joins you',()=>{P.hp=Math.max(1,P.hp-6);gainRandom('uncommon')}],['Share your water: +4 Max HP',()=>{P.max+=4;P.hp+=4}]]},
+ {t:'Snare line',b:'savannah',a:'🪤',d:'Wire snares are strung between the acacias. A young zebra is caught in one.',o:[['Free the zebra: lose 5 HP, upgrade a random card',()=>{P.hp=Math.max(1,P.hp-5);upRandom()}],['Cut every snare: remove a card from your deck',()=>'remove']]},
+ {t:'Baobab shade',b:'savannah',a:'🌳',d:'An ancient baobab throws a wide pool of shade. Something shiny is wedged high in its branches.',o:[['Rest in the shade: heal 12 HP',()=>{P.hp=Math.min(P.max,P.hp+12)}],['Climb for it: lose 6 HP, find a charm',()=>{P.hp=Math.max(1,P.hp-6);const k=randomCharm();if(k){gainCharm(k);R.lastCharm=k}}]]},
+ {t:'Ranger camp',b:'savannah',a:'⛺',d:'A tired ranger is guarding the last rhinos alone. She offers to trade.',o:[['Trade supplies: a random Common animal joins you',()=>gainRandom('common')],['Get patched up: heal 8 HP',()=>{P.hp=Math.min(P.max,P.hp+8)}]]},
+ {t:'Stranded whale',b:'marine',a:'🐋',d:'A young humpback is stuck on a sandbar as the tide goes out.',o:[['Dig a channel: lose 10 HP, upgrade a random card',()=>{P.hp=Math.max(1,P.hp-10);upRandom()}],['Splash it with water until the tide returns: heal 12 HP',()=>{P.hp=Math.min(P.max,P.hp+12)}]]},
+ {t:'Tide pools',b:'marine',a:'🦀',d:'The low tide has left rock pools full of starfish, crabs and anemones.',o:[['Rest on the warm rocks: heal 20 HP',()=>{P.hp=Math.min(P.max,P.hp+20)}],['Explore the pools: a random Common animal joins you',()=>gainRandom('common')]]},
+ {t:'Turtle nesting beach',b:'marine',a:'🐢',d:'Baby sea turtles are hatching, but bright hotel lights are leading them the wrong way.',o:[['Guide them to the sea: remove a card from your deck',()=>'remove'],['Unplug the lights: +8 Max HP',()=>{P.max+=8;P.hp+=8}]]},
+ {t:'Ghost net',b:'marine',a:'🕸️',d:'An abandoned fishing net drifts past with a sea turtle tangled in it.',o:[['Cut it free: lose 8 HP, find a charm',()=>{P.hp=Math.max(1,P.hp-8);const k=randomCharm();if(k){gainCharm(k);R.lastCharm=k}}],['Swim on',()=>{}]]},
+ {t:'Burning ridge',b:'rainforest',a:'🔥',d:'Smoke pours over the ridge. A family of sloths is stuck in a tree right in the fire\'s path.',o:[['Carry them out: lose 10 HP, upgrade a random card',()=>{P.hp=Math.max(1,P.hp-10);upRandom()}],['Run for the river: heal 12 HP',()=>{P.hp=Math.min(P.max,P.hp+12)}]]},
+ {t:'Clay lick',b:'rainforest',a:'🦜',d:'Hundreds of macaws are crowding a riverbank cliff of mineral clay.',o:[['Rest and eat: heal 18 HP',()=>{P.hp=Math.min(P.max,P.hp+18)}],['Watch the macaws: a random Common animal joins you',()=>gainRandom('common')]]},
+ {t:'Research station',b:'rainforest',a:'🔬',d:'A lone biologist is counting frogs. She has supplies to spare and wants to trade notes.',o:[['Trade notes: remove a card from your deck',()=>'remove'],['Take supplies: +8 Max HP',()=>{P.max+=8;P.hp+=8}]]},
+ {t:"Gold miners' camp",b:'rainforest',a:'⛏️',d:'The camp is empty, but a dredge is still poisoning the river with mercury.',o:[['Sabotage the dredge: lose 8 HP, find a charm',()=>{P.hp=Math.max(1,P.hp-8);const k=randomCharm();if(k){gainCharm(k);R.lastCharm=k}}],['Sneak past',()=>{}]]},
+ {t:'Northern lights',a:'🌌',d:'Green light ripples across the night sky. Somewhere, wolves begin to howl.',o:[['Watch the sky: +5 Max HP',()=>{P.max+=5;P.hp+=5}],['Howl along: a random Common animal joins you',()=>gainRandom('common')]]}
+];
+function encounter(){const inB=i=>(EVENTS[i].b||'boreal')===biome().key;let pool=EVENTS.map((_,i)=>i).filter(i=>inB(i)&&!R.evSeen.includes(i));if(!pool.length)pool=EVENTS.map((_,i)=>i).filter(inB);const i=pool[rnd(pool.length)];R.evSeen.push(i);R.ev=i;const ev=EVENTS[i];
+ ov(`<h2>${ev.t}</h2><div class="big">${ev.a}</div><p>${ev.d}</p>${ev.o.map((o,k)=>`<button class="btn ${k?'alt':''}" data-act="ev" data-i="${k}">${o[0]}</button>`).join(' ')}`)}
+function chooseEvent(k){const ev=EVENTS[R.ev],o=ev.o[k];R.lastGain=null;R.lastCharm=null;R.lastUp=null;if(o[1]()==='remove')return removeScreen();render();
+ ov(`<h2>${ev.t}</h2><p>${o[0]}.</p>${R.lastGain?`<div class="choices">${cardHTML(R.lastGain)}</div><p class="note">${CARDS[R.lastGain].n} joined your deck.</p>`:''}${R.lastCharm?newCharmHTML(R.lastCharm):''}${R.lastUp?`<div class="choices">${cardHTML(R.lastUp)}</div><p class="note">${CARDS[R.lastUp].n} is now upgraded.</p>`:''}<button class="btn" data-act="next">Continue</button>`)}
+function removeScreen(){ov(`<h2>Free an animal</h2><p>Tap a card to set that animal free. It leaves your deck for the rest of the run.</p><div class="grid">${R.deck.map((id,i)=>cardHTML(id,'',`data-act="rm" data-i="${i}"`)).join('')}</div><button class="btn alt" data-act="next">Keep them all</button>`)}
+async function lose(){B.busy=true;if(R&&R.tut){tutClose();P.hp=P.max;return ov(`<h2>Close one!</h2><p>The bot got lucky. Want to try the tutorial again?</p><button class="btn" data-act="tut">Try again</button> <button class="btn alt" data-act="title">Main menu</button>`)}sfx('lose');music.set('calm');clearSave();
+ const h=$('#heroSlot .unit');if(h)h.classList.add('ko');document.querySelectorAll('.foe:not(.dead)').forEach((f,i)=>{f.style.animationDelay=i*120+'ms';f.classList.add('cheer')});$('#app').classList.add('dusk');
+ await new Promise(r=>setTimeout(r,1700));$('#app').classList.remove('dusk');
+ const boss=[...new Set(B.foes.map(e=>e.n))].join(' and ')||'The machines';
+ ov(`<div class="ko-art"><img src="art/scout-overrun.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"><span class="ko-emoji">🐕💤</span><i class="ash"></i></div><h2 class="ko-t">Scout was overrun</h2><p class="ko-p">${boss} got the better of Scout this time. You reached floor ${R.floor+1} of ${ROWS} with ${R.deck.length} animals.</p><p class="note">The forest still needs you. Try a different path or set of animals.</p><button class="btn ko-p" data-act="start">Try again</button>`);$('#ov').classList.add('lost');setTimeout(()=>$('#ov').classList.remove('lost'),4000)}
+function pile(t,cards,back){const ids=cards.map(c=>c.id||c).sort((a,b)=>CARDS[a].n.localeCompare(CARDS[b].n));ov(`<h2>${t} (${ids.length})</h2>${ids.length?`<div class="grid">${ids.map(id=>cardHTML(id)).join('')}</div>`:'<p>Empty.</p>'}<button class="btn" data-act="${back?'pause':'close'}">${back?'Back':'Close'}</button>`)}
+
+// ---- input ----
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!['upok'].includes(a))sfx('click');
+ if((a==='start'||a==='startNew')&&!store.get('seenIntro',0)){story(0)}else if((a==='start'||a==='startNew')&&!store.get('seenTut',0)){ov(`<h2>First time playing?</h2><p>A short guided fight teaches Energy, attacks, Block and enemy intents. It takes about a minute.</p><button class="btn" data-act="tutS">Play the tutorial</button> <button class="btn alt" data-act="startTut">Skip, start the run</button><p class="note">You can replay it any time from the main menu or the pause menu.</p>`)}else if(a==='tut')startTutorial('title');else if(a==='tutS')startTutorial('start');else if(a==='startTut'){store.set('seenTut',1);paused=false;clearSave();newRun()}else if(a==='tutP'){if(R&&R.tut){startTutorial(R.tutThen)}else if(R){confirmBox('Play the tutorial?','tutY','Your run is saved. Continue it from the main menu afterwards.')}else startTutorial('title')}else if(a==='tutY'){saveRun();startTutorial('title')}else if(a==='story')story(+b.dataset.i,b.dataset.then);else if(a==='storyT')story(0,'title');else if(a==='ch2'){paused=false;jumpCh(2)}else if(a==='ch4'){paused=false;jumpCh(4)}else if(a==='ch3'){paused=false;jumpCh(3)}else if(a==='title')title();else if(a==='start'||a==='startNew'||a==='restartY'){paused=false;clearSave();newRun()}else if(a==='cont'){paused=false;if(!loadRun())title()}else if(a==='tsfx'){setOpt('sfx',!OPT.sfx);pauseMenu()}else if(a==='tmus'){setOpt('music',!OPT.music);pauseMenu()}else if(a==='help')help();else if(a==='kw')keywords();else if(a==='close'){if(!R)title();else $('#ov').hidden=true}
+ else if(a==='pause')pauseMenu();else if(a==='resume')resume();else if(a==='deck')pile('Your deck',R?R.deck:STARTER,1);else if(a==='restart')confirmBox('Restart the run?','restartY');else if(a==='quit')confirmBox('Quit to the title screen?','quitY');
+ else if(a==='quitY'){paused=false;saveRun();R=null;B=null;renderCharms();P=newHero();$('#map').hidden=true;$('#heroSlot').innerHTML='';$('#foes').innerHTML='';$('#hand').innerHTML='';render();title()}
+ else if(a==='pick'){R.deck.push(b.dataset.id);if(R.map[R.cur]&&R.map[R.cur].type==='boss'){b.closest('.choices').innerHTML=`<p class="note">${CARDS[b.dataset.id].n} joined your deck.</p>`}else next()}else if(a==='nextch')nextChapter();else if(a==='skip'||a==='next')next();
+ else if(a==='ev')chooseEvent(+b.dataset.i);else if(a==='rm'){R.deck.splice(+b.dataset.i,1);next()}
+ else if(a==='heal'){P.hp=Math.min(P.max,P.hp+restHeal());cloud();next()}else if(a==='upgrade')upgradeScreen();else if(a==='rest')restScreen();else if(a==='upsel')upgradePreview(+b.dataset.i);else if(a==='upok'){sfx('up');R.deck[+b.dataset.i]+='+';cloud();next()}else if(a==='charms')charmList();else if(a==='tough'){P.max+=8;P.hp+=8;cloud();next()}});
+$('#hand').addEventListener('click',e=>{const el=e.target.closest('.card');if(!el||!B||B.busy)return;e.stopPropagation();const i=+el.dataset.i,c=B.hand[i],d=CARDS[c.id];
+ if(d.c==null){say(d.d);return}
+ if(d.c>B.energy){say('Not enough Energy.');return}
+ if(B.sel===c.u){if(d.tg){const a=alive();if(a.length===1)return play(i,a[0]);return say('Tap an enemy to target it.')}return play(i)}
+ B.sel=c.u;say(d.tg?(alive().length>1?`Tap an enemy to use ${d.n}.`:'Tap the enemy, or the card again.'):'Tap the card again to play it.');render()});
+$('#field').addEventListener('click',e=>{if(!B||B.busy)return;const u=e.target.closest('.unit');const ci=B.sel==null?-1:B.hand.findIndex(c=>c.u===B.sel);
+ if(u&&u.classList.contains('foe')){const f=B.foes.find(x=>x.id===u.dataset.id);if(ci>=0){const d=CARDS[B.hand[ci].id];return d.tg?play(ci,f):play(ci)}return say(intentDesc(f))}
+ if(ci>=0&&!CARDS[B.hand[ci].id].tg)return play(ci);
+ if(u)return say(Object.keys(P.s).length?Object.entries(P.s).map(([k,v])=>STAT[k][0]+' '+v+': '+STAT[k][1].replace('X',v)).join(' '):`Scout has ${P.hp} HP and ${P.block} Block.`);
+ B.sel=null;say('');render()});
+$('#end').addEventListener('click',endTurn);
+document.addEventListener('click',e=>{const c=e.target.closest('#charms .charm,#mcharms .charm');if(!c)return;e.stopPropagation();const k=CHARMS[c.dataset.charm],t=k.n+': '+k.d;if(!$('#map').hidden)$('#mhint').textContent=t;else say(t)},true);
+$('#drawBtn').addEventListener('click',()=>B&&pile('Draw pile',B.draw));
+$('#discBtn').addEventListener('click',()=>B&&pile('Discard pile',B.disc));
+$('#deckBtn').addEventListener('click',()=>pile('Your deck',R?R.deck:STARTER));
+$('#helpBtn').addEventListener('click',()=>R?pauseMenu():help());
+addEventListener('resize',()=>{if(B)renderHand();drawMap()});
+$('#msvg').addEventListener('click',e=>{const g=e.target.closest('.mn.avail');if(g)enterNode(g.dataset.id)});
+$('#mdeck').addEventListener('click',()=>R&&pile('Your deck',R.deck));
+$('#mhelp').addEventListener('click',pauseMenu);
+$('#legend').innerHTML=Object.entries(NODE).map(([k,[lab,bg,fg]])=>`<span><svg width="22" height="22" viewBox="-14 -14 28 28"><circle r="13" fill="${bg}" stroke="#6b4423" stroke-width="2"/><svg x="-8" y="-8" width="16" height="16" viewBox="0 0 24 24" fill="${fg}">${MAPICON[k]}</svg></svg>${lab}</span>`).join('');
+addEventListener('keydown',e=>{if(e.key==='Escape'&&R){paused&&!$('#ov').hidden?resume():$('#ov').hidden&&pauseMenu()}else if(e.key==='e'&&$('#ov').hidden)endTurn()});
+$('#portrait').innerHTML='<img src="art/scout-face.jpg" alt="Scout">';
+P=newHero();render();title();
+window.WD={play:(i,t)=>play(i,t),endTurn:()=>endTurn(),alive:()=>alive(),calc:(a,b,v)=>calc(a,b,v),CARDS,jumpCh:n=>jumpCh(n),audio:()=>{audioInit();['card','hit','hurt','block','shield','heal','status','ko','turn','win','fanfare','lose','step','charm','click','up','swing'].forEach((k,i)=>setTimeout(()=>sfx(k),i*60));music.set('battle')},charm:k=>gainCharm(k),enter:id=>enterNode(id),fight:k=>{R.cur=Object.keys(R.map)[0];$('#map').hidden=true;startBattle(k)},get B(){return B},get P(){return P},get R(){return R}};
+}
+</script>
+</body></html>
