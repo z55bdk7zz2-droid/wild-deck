@@ -31,7 +31,7 @@ jobs:
         run: |
           set -o pipefail
           SIM_RUNS=15 timeout 900 ./godot-bin --headless --path godot res://tests/tests.tscn 2>&1 | tee test.log
-          if grep -E "SCRIPT ERROR|Parse Error|FAIL:" test.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR|Parse Error|FAIL:|no effect for card" test.log; then exit 1; fi
 
   android:
     needs: test

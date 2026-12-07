@@ -503,7 +503,10 @@ static func card(id: String, g, e, x: Dictionary) -> void:
 			g.P.hp = max(1, (g.P.hp - 4))
 			g.fx(g.P, "-4")
 		_:
-			push_warning("no effect for card " + id)
+			if id.ends_with("+"):
+				card(id.trim_suffix("+"), g, e, x)  # upgrade only changed cost or text
+			else:
+				push_warning("no effect for card " + id)
 
 # Runs an encounter option. Returns "remove" when the player must pick a card to remove.
 static func event(key: String, g) -> String:

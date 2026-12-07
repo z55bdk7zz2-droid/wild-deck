@@ -122,7 +122,7 @@ static func card(id: String, g, e, x: Dictionary) -> void:
 \tmatch id:
 `;
 for (const [id, body] of cardFx) gd += `\t\t${JSON.stringify(id)}:\n${body.join('\n')}\n`;
-gd += `\t\t_:\n\t\t\tpush_warning("no effect for card " + id)
+gd += `\t\t_:\n\t\t\tif id.ends_with("+"):\n\t\t\t\tcard(id.trim_suffix("+"), g, e, x)  # upgrade only changed cost or text\n\t\t\telse:\n\t\t\t\tpush_warning("no effect for card " + id)
 
 # Runs an encounter option. Returns "remove" when the player must pick a card to remove.
 static func event(key: String, g) -> String:
