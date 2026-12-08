@@ -40,6 +40,10 @@ var paused := false
 
 
 func _ready() -> void:
+	# default font for every control without its own font, with emoji/symbol fallbacks (iOS has no system fallback in Godot)
+	var th := Theme.new()
+	th.default_font = UI.font("bold")
+	theme = th
 	_load_settings()
 	bg = UI.cover(null)
 	UI.full(bg)
@@ -147,10 +151,17 @@ func ov(build: Callable, dim := true) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(v)
 	build.call(v)
-	# keep tall menus scrollable inside the screen
-	await get_tree().process_frame
+	# keep tall menus scrollable inside the screen; size from the content's minimum size so the
+	# panel is never measured before layout (that showed up as an empty box on slower phones)
 	var max_h := get_viewport_rect().size.y - m.get_theme_constant("margin_top") - m.get_theme_constant("margin_bottom") - 48
-	scroll.custom_minimum_size = Vector2(588, minf(v.size.y, max_h))
+	var fit := func():
+		if is_instance_valid(scroll) and is_instance_valid(v):
+			scroll.custom_minimum_size = Vector2(588, minf(v.get_combined_minimum_size().y, max_h))
+	scroll.custom_minimum_size = Vector2(588, 200)
+	v.minimum_size_changed.connect(fit)
+	fit.call()
+	await get_tree().process_frame
+	fit.call()
 
 
 func close_ov() -> void:

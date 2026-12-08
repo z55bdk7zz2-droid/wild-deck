@@ -149,6 +149,14 @@ jobs:
         with:
           name: wild-deck-ios-xcode
           path: build/wild-deck-ios-xcode.zip
+      - name: Push the game pack to the ci-ios-pck branch
+        if: github.event_name == 'push'
+        run: |
+          mkdir pck && cp build/ios/WildDeck.pck pck/ && cd pck
+          git init -q -b ci-ios-pck
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "WildDeck.pck for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-ios-pck
       - name: Publish Xcode project as the ios-latest pre-release
         if: github.event_name == 'push'
         env:

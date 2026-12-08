@@ -23,7 +23,9 @@ static func font(kind: String) -> Font:
 	if not _fonts.has(kind):
 		var path: String = {"title": "res://fonts/lilita-one-latin-400-normal.woff2",
 			"bold": "res://fonts/nunito-latin-900-normal.woff2", "body": "res://fonts/nunito-latin-700-normal.woff2"}[kind]
-		_fonts[kind] = load(path)
+		var f: FontFile = load(path)
+		f.fallbacks = [load("res://fonts/symbols.ttf"), load("res://fonts/NotoColorEmoji.ttf")]
+		_fonts[kind] = f
 	return _fonts[kind]
 
 
