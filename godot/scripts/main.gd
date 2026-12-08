@@ -563,7 +563,7 @@ func _build_battle() -> void:
 	set_meta("discb", discb)
 
 	hand_box = Control.new()
-	hand_box.custom_minimum_size = Vector2(0, CardView.H + 30)
+	hand_box.custom_minimum_size = Vector2(0, CardView.H + 42)
 	screen.add_child(hand_box)
 	banner_l = UI.label("", 64, Color.WHITE, "title", 10)
 	UI.full(banner_l)
@@ -642,7 +642,7 @@ func _render_hand() -> void:
 		cv.index = i
 		cv.set_state(b.can_play(i), i == sel)
 		var off := i - mid
-		var base_y := hand_box.custom_minimum_size.y - CardView.H - 14
+		var base_y := hand_box.custom_minimum_size.y - CardView.H - 24
 		var target := Vector2(x0 + i * step, base_y + absf(off) * absf(off) * 2.5 - (34.0 if i == sel else 0.0))
 		var tw := cv.create_tween().set_parallel()
 		tw.tween_property(cv, "position", target, .22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
