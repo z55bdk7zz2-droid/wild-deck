@@ -54,15 +54,20 @@ func mood(m: String) -> void:
 		return
 	if not _cache.has("song_" + m):
 		_cache["song_" + m] = _song(m)
+	_music.stop()
 	_music.stream = _cache["song_" + m]
 	_music.play()
 
 
 # ---- synthesis ----
 func _wav(samples: PackedFloat32Array, loop := false) -> AudioStreamWAV:
+	var n := samples.size()
 	var data := PackedByteArray()
-	data.resize(samples.size() * 2)
-	for i in samples.size():
+	# extra silent frames after the sound: the mixer's resampler reads a few frames past the end,
+	# and without padding that read crashed the audio thread on Android
+	data.resize((n + 512) * 2)
+	data.fill(0)
+	for i in n:
 		data.encode_s16(i * 2, int(clampf(samples[i], -1, 1) * 32000))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
@@ -70,7 +75,8 @@ func _wav(samples: PackedFloat32Array, loop := false) -> AudioStreamWAV:
 	w.data = data
 	if loop:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		w.loop_end = samples.size()
+		w.loop_begin = 0
+		w.loop_end = n
 	return w
 
 
