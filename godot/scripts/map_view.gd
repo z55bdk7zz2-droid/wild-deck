@@ -46,10 +46,10 @@ func _layout() -> void:
 	_buttons.clear()
 	var av := run.avail()
 	for nd in run.map.values():
-		var r := 44.0 if nd.type == "boss" else 32.0
+		var r := 50.0 if nd.type == "boss" else 36.0
 		var b := Button.new()
 		b.text = ICON[nd.type]
-		b.add_theme_font_size_override("font_size", int(r * .9))
+		b.add_theme_font_size_override("font_size", int(r * 1.1))
 		var state := "done" if run.visited.has(nd.id) else ("avail" if av.has(nd.id) else "locked")
 		var col: Color = COL[nd.type]
 		if state == "locked":

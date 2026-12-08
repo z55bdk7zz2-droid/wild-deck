@@ -51,11 +51,16 @@ func _ready() -> void:
 	fx_layer = Control.new()
 	UI.full(fx_layer)
 	fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx_layer.z_index = 50
 	add_child(fx_layer)
+	# menus live on their own canvas layer so nothing in the battle (hand cards use z_index) draws over them
+	var top_layer := CanvasLayer.new()
+	top_layer.layer = 10
+	add_child(top_layer)
 	overlay = Control.new()
 	UI.full(overlay)
 	overlay.visible = false
-	add_child(overlay)
+	top_layer.add_child(overlay)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	_set_bg(0)
@@ -167,6 +172,8 @@ func p(v: Control, t: String, size := 24, color := UI.INK) -> void:
 
 func btn(v: Control, t: String, f: Callable, primary := true) -> Button:
 	var b := UI.button(t, primary)
+	if t.length() > 22:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(func():
 		sfx("click")
 		f.call())
@@ -382,9 +389,14 @@ func show_map() -> void:
 	mv.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mv.picked.connect(enter_node)
 	screen.add_child(mv)
-	var legend := row(screen)
+	var lp := UI.pill()
+	screen.add_child(lp)
+	var legend := HFlowContainer.new()
+	legend.alignment = FlowContainer.ALIGNMENT_CENTER
+	legend.add_theme_constant_override("h_separation", 14)
+	lp.add_child(legend)
 	for k in NODE_INFO:
-		legend.add_child(UI.label("%s %s" % [NODE_INFO[k][2], NODE_INFO[k][0]], 18, Color.WHITE, "bold", 4))
+		legend.add_child(UI.label("%s %s" % [NODE_INFO[k][2], NODE_INFO[k][0]], 21, UI.INK, "bold"))
 
 
 func _hp_pill() -> Control:
@@ -426,7 +438,7 @@ func _render_charms() -> void:
 		var b := Button.new()
 		b.text = Data.CHARMS[k].a
 		b.flat = true
-		b.add_theme_font_size_override("font_size", 30)
+		b.add_theme_font_size_override("font_size", 36)
 		b.pressed.connect(func(): charm_list())
 		charms_row.add_child(b)
 
@@ -477,9 +489,13 @@ func _build_battle() -> void:
 	top.add_theme_constant_override("separation", 10)
 	screen.add_child(top)
 	top.add_child(_hp_pill())
-	floor_label = UI.label("Floor %d / %d" % [run.floor_i + 1, Data.ROWS], 22, Color.WHITE, "title", 5)
-	floor_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(floor_label)
+	var mid_box := CenterContainer.new()
+	mid_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(mid_box)
+	var fp := UI.pill()
+	floor_label = UI.label("%s · Floor %d / %d" % [run.biome().name.replace("The ", ""), run.floor_i + 1, Data.ROWS], 22, UI.INK, "title")
+	fp.add_child(floor_label)
+	mid_box.add_child(fp)
 	top.add_child(_deck_button())
 	top.add_child(_pause_button())
 	screen.add_child(_charm_bar())
@@ -490,7 +506,7 @@ func _build_battle() -> void:
 	field.add_theme_constant_override("separation", 6)
 	screen.add_child(field)
 	var n := battle.foes.size()
-	var hero_sz := 190.0 if n < 3 else 150.0
+	var hero_sz := 250.0 if n == 1 else (210.0 if n == 2 else 160.0)
 	hero_view = UnitView.new().setup(run.P, hero_sz)
 	hero_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	hero_view.tapped.connect(_unit_tapped)
@@ -505,9 +521,9 @@ func _build_battle() -> void:
 	field.add_child(foes_box)
 	foe_views.clear()
 	for e in battle.foes:
-		var sz := 300.0 if (e.boss or e.elite) else (210.0 if n == 1 else (180.0 if n == 2 else 150.0))
+		var sz := 380.0 if (e.boss or e.elite) else (280.0 if n == 1 else (220.0 if n == 2 else 170.0))
 		if n > 1 and (e.boss or e.elite):
-			sz = 230.0
+			sz = 250.0
 		var uv := UnitView.new().setup(e, sz)
 		uv.size_flags_vertical = Control.SIZE_SHRINK_END
 		uv.tapped.connect(_unit_tapped)
@@ -547,7 +563,7 @@ func _build_battle() -> void:
 	set_meta("discb", discb)
 
 	hand_box = Control.new()
-	hand_box.custom_minimum_size = Vector2(0, CardView.H + 40)
+	hand_box.custom_minimum_size = Vector2(0, CardView.H + 30)
 	screen.add_child(hand_box)
 	banner_l = UI.label("", 64, Color.WHITE, "title", 10)
 	UI.full(banner_l)
@@ -603,10 +619,13 @@ func _render_hand() -> void:
 	for c in hand_box.get_children():
 		old[c.get_meta("u")] = c
 	var n := b.hand.size()
-	var avail_w := get_viewport_rect().size.x - 30
-	var step := minf(CardView.W + 4, (avail_w - CardView.W) / maxf(1, n - 1)) if n > 1 else 0.0
-	var total := step * (n - 1) + CardView.W
-	var x0 := (avail_w - total) / 2 + 5
+	var avail_w := hand_box.size.x if hand_box.size.x > 10 else get_viewport_rect().size.x - 20
+	avail_w -= 12
+	var hs := clampf(avail_w / (mini(maxi(n, 1), 5) * (CardView.W + 2)), 0.72, 1.0)
+	var cw := CardView.W * hs
+	var step := minf(cw + 3, (avail_w - cw) / maxf(1, n - 1)) if n > 1 else 0.0
+	var total := step * (n - 1) + cw
+	var x0 := (avail_w - total) / 2 + 6 - CardView.W * (1 - hs) / 2
 	var mid := (n - 1) / 2.0
 	var keep := {}
 	for i in n:
@@ -623,11 +642,12 @@ func _render_hand() -> void:
 		cv.index = i
 		cv.set_state(b.can_play(i), i == sel)
 		var off := i - mid
-		var target := Vector2(x0 + i * step, 30 + absf(off) * absf(off) * 3.0 - (36.0 if i == sel else 0.0))
+		var base_y := hand_box.custom_minimum_size.y - CardView.H - 14
+		var target := Vector2(x0 + i * step, base_y + absf(off) * absf(off) * 2.5 - (34.0 if i == sel else 0.0))
 		var tw := cv.create_tween().set_parallel()
 		tw.tween_property(cv, "position", target, .22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(cv, "rotation", deg_to_rad(off * (2.5 if n > 6 else 4.0)), .22)
-		tw.tween_property(cv, "scale", Vector2.ONE * (1.12 if i == sel else 1.0), .15)
+		tw.tween_property(cv, "rotation", deg_to_rad(off * (2.0 if n > 6 else 3.0)), .22)
+		tw.tween_property(cv, "scale", Vector2.ONE * hs * (1.12 if i == sel else 1.0), .15)
 		cv.z_index = 10 if i == sel else i
 	for u in old:
 		if not keep.has(u):
