@@ -87,8 +87,8 @@ jobs:
           unzip -q tpl.tpz -d tpl && mv tpl/templates/* ~/.local/share/godot/export_templates/${GODOT_BUILD}/
       - name: Debug keystore and editor settings
         run: |
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          # fixed test-signing key so each new APK installs over the previous one
+          cp tools/debug.keystore debug.keystore
           mkdir -p ~/.config/godot
           cat > ~/.config/godot/editor_settings-4.6.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
