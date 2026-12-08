@@ -124,3 +124,37 @@ jobs:
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --prerelease --target "${GITHUB_SHA}" \
             --title "Wild Deck (Android test build)" --notes "Latest test build from the godot-app branch. Download wild-deck.apk on an Android phone to install."
           gh release upload android-latest build/wild-deck.apk --clobber
+
+  ios:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and export templates
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot-bin
+          curl -sSL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_BUILD}
+          unzip -q tpl.tpz -d tpl && mv tpl/templates/* ~/.local/share/godot/export_templates/${GODOT_BUILD}/
+      - name: Export Xcode project
+        run: |
+          mkdir -p build/ios
+          timeout 600 ./godot-bin --headless --path godot --import 2>&1 | tail -5 || true
+          timeout 900 ./godot-bin --headless --path godot --export-release "iOS" ../build/ios/WildDeck.ipa 2>&1 | tail -40
+          ls -la build/ios
+          test -d build/ios/WildDeck.xcodeproj
+          cd build && zip -qry wild-deck-ios-xcode.zip ios && ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wild-deck-ios-xcode
+          path: build/wild-deck-ios-xcode.zip
+      - name: Publish Xcode project as the ios-latest pre-release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ios-latest >/dev/null 2>&1 || gh release create ios-latest --prerelease --target "${GITHUB_SHA}" \
+            --title "Wild Deck (iPhone Xcode project)" --notes "Latest Xcode project from the godot-app branch. Unzip on a Mac and open WildDeck.xcodeproj."
+          gh release upload ios-latest build/wild-deck-ios-xcode.zip --clobber
+
