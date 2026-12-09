@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Wild Deck: Boreal Forest</title>
+<title>Wild Deck: Boreal Forest</title><meta name="claude:search" content="Wild Deck is a card-battle roguelite where Scout the dog and a deck of animal cards fight machines wrecking four lands: boreal forest, savannah, rainforest and ocean. Pick paths on a branching map, play cards against enemy intents, collect animals, charms and upgrades. A deckbuilder in the style of classic dungeon-climbing card games, with painted art.">
 <link rel="icon" href="art/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -137,11 +137,11 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 .card.upg .cn{color:#1f6e2a}
 .grow{font-style:normal;color:#1f6e2a;font-weight:900}
 .arch{position:absolute;right:-.45em;top:-.55em;z-index:3;font:900 .62em/1.5 Nunito,sans-serif;color:#fff;border-radius:6px;padding:0 .45em;border:2px solid #fff6de;box-shadow:0 1px 3px #0007}.arch.fang{background:#c4452f}.arch.hide{background:#2f7090}
-#tip{position:fixed;left:50%;bottom:calc(var(--cw,110px)*1.5 + 40px);transform:translateX(-50%);z-index:12;width:min(94vw,460px);background:linear-gradient(#fff6de,#efdcae);border:3px solid #6b4423;border-radius:12px;padding:6px 10px;font:700 14px/1.3 Nunito,sans-serif;color:#3a2a14;box-shadow:0 4px 14px #0008;pointer-events:none}
+#tip{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:30;width:min(94vw,460px);background:linear-gradient(#fff6de,#efdcae);border:3px solid #6b4423;border-radius:12px;padding:6px 10px;font:700 14px/1.3 Nunito,sans-serif;color:#3a2a14;box-shadow:0 4px 14px #0008;pointer-events:none}
 #tip[hidden]{display:none}
 #tip div,#kwpop .kt div{margin:2px 0}#tip b,#kwpop b{color:#fff;border-radius:5px;padding:0 5px;margin-right:4px;font:900 12px/18px Nunito,sans-serif}
 #kwpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#0008}#kwpop .kt{width:min(92vw,440px);background:linear-gradient(#fff6de,#efdcae);border:3px solid #6b4423;border-radius:14px;padding:12px 14px;font:700 15px/1.35 Nunito,sans-serif;color:#3a2a14}#kwpop h3{margin:0 0 6px;font:22px 'Lilita One',sans-serif;color:#2f4f2b;font-weight:400}
-.fit{display:block;font:900 12px Nunito,sans-serif;color:#ffe08a;text-shadow:0 1px 2px #000}
+.fit{display:block;font:900 12px Nunito,sans-serif;color:#a3402c}
 .charms{display:flex;gap:5px;flex-wrap:wrap}
 .charm{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:radial-gradient(circle at 50% 35%,#fff6de,#e2c58a);border:2px solid var(--wood);box-shadow:0 2px 0 var(--wood2);cursor:pointer;padding:0}
 #charms{position:absolute;left:12px;top:64px;z-index:6;max-width:62vw}
@@ -553,7 +553,7 @@ const CHARMS={
 const has=k=>!!(R&&R.charms.includes(k));
 // ---- one run across all chapters: card numbers grow with the chapter, enemies get tougher ----
 const SCALE=[1,1.5,2,2.5];               // card power of each biome's animals (Boreal = 1)
-const FOE_HP=[1,1.25,1.35,1.55],FOE_ATK=[1,1.25,1.5,1.75]; // enemy toughness per chapter (playtest: "too easy")
+const FOE_HP=[1,1.2,1.35,1.55],FOE_ATK=[1,1.15,1.5,1.75]; // enemy toughness per chapter (playtest: "too easy")
 const CH_HP=20;                          // Max HP gained entering a new chapter (was 30)
 const chI=()=>R?R.ch||0:0;
 const chS=()=>SCALE[chI()];
@@ -676,7 +676,7 @@ function renderHand(){const h=$('#hand'),n=B.hand.length,mid=(n-1)/2;let k=0;
 function kwTips(id){const d=CARDS[id],t=d.d,out=[];for(const [n,c,txt] of KWS){const hitk=n==='Pack'?d.pack:n==='Release'?d.ex:n==='Power'?d.t==='pwr':n==='Smog'?id==='smog':new RegExp('\\b'+n+'\\b').test(t);if(hitk)out.push(`<div><b style="background:${c}">${n}</b>${txt.replace('X','N')}</div>`)}
  if(cardMul(id)>1)out.push(`<div><b style="background:#1f6e2a">Grown</b>This animal is from an earlier chapter. Its numbers grew ×${cardMul(id).toFixed(2).replace(/\.?0+$/,'')} to keep up.</div>`);
  if(arch(id))out.push(`<div><b style="background:${arch(id)==='fang'?'#c4452f':'#2f7090'}">${ARCHN[arch(id)]}</b>${arch(id)==='fang'?'Attack build: damage, Pack, Ferocity.':'Defense build: Block, Thorns, Chill, Shaken.'}</div>`);return out.join('')}
-function renderTip(){const t=$('#tip');const c=B&&B.sel!=null&&B.hand.find(x=>x.u===B.sel);const h=c?kwTips(c.id):'';t.innerHTML=h;t.hidden=!h}
+function renderTip(){const t=$('#tip');const c=B&&B.sel!=null&&B.hand.find(x=>x.u===B.sel);const h=c?kwTips(c.id):'';t.innerHTML=h;t.hidden=!h;if(h){const r=$('#hand').getBoundingClientRect();t.style.bottom=Math.max(8,innerHeight-r.top+44)+'px'}}
 function render(){$('#hp').textContent=`${P.hp} / ${P.max}`;$('#dk').textContent=R?R.deck.length:STARTER.length;if(R)renderRoute();
  if(!B)return;[P,...B.foes].forEach(updateUnit);$('#en').textContent=`${B.energy}/3`;$('#dc').textContent=B.draw.length;$('#xc').textContent=B.disc.length;$('#end').disabled=B.busy;renderHand();renderTip()}
 
