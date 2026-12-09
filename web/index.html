@@ -746,6 +746,7 @@ function help(){ov(`<h2>How to play</h2><div class="howto">
  <p><b>Charms</b> are passive items, shown under your HP. Scout starts with a bandana; elites and treasure give more. Tap a charm to read it.</p></div>
  <button class="btn alt" data-act="kw">Keywords</button> ${backBtn()}`)}
 const KWS=[
+ ['Block','#2f7090','Soaks up damage before it hits your HP. Wears off at the start of your next turn.','Lemming Burrow gives 5 Block.'],
  ['Exposed','#a0527a','Takes 50% more damage from attacks for X turns.','Husky Bite deals 6. Against an Exposed enemy it deals 9.'],
  ['Shaken','#7a7d3a','Deals 25% less damage for X turns.','An attack of 12 becomes 9.'],
  ['Chill','#3a8fc4','Deals 25% less damage and gains 25% less Block for X turns.','The Bulldozer\'s Plow drops from 14 to 10.'],
@@ -781,7 +782,7 @@ const FIGHTS2=[[['fencer'],['duster','duster'],['jeep'],['lawyer','duster']],[['
 const FIGHTS3=[[['torch'],['palm','palm'],['smuggler'],['torch','palm']],[['palm','torch'],['dredge','palm'],['rancher'],['smuggler','palm'],['torch','torch']],[['rancher','palm'],['dredge','torch'],['smuggler','torch'],['rancher','smuggler'],['palm','torch','palm']]];
 const FIGHTS4=[[['barge'],['slick','barge'],['finner'],['slick']],[['barge','slick'],['trawler','barge'],['whaler'],['finner','barge'],['slick','slick']],[['whaler','barge'],['trawler','slick'],['finner','slick'],['whaler','finner'],['barge','slick','barge']]];
 const BIOMES=[{key:'boreal',name:'The Boreal Forest',bg:'boreal-battle.jpg',starter:STARTER,fights:FIGHTS,elites:[['truck'],['truck','raccoon'],['harvester']],bosses:['baron','tycoon'],next:"The machines are gone and the Boreal animals are coming home. But far to the south, Thirst Corp is draining the savannah's rivers dry, and the lions, elephants and zebras are running out of water."},
- {key:'savannah',name:'The Savannah',bg:'savannah-battle.jpg',starter:STARTER2,fights:FIGHTS2,elites:[['combine'],['combine','duster']],bosses:['titan'],next:"The savannah's rivers run free again. But deep in the Amazon, the Blaze Chairman is burning the rainforest to clear land for cattle, palm oil and gold. Jaguars, sloths and macaws are fleeing the smoke."},
+ {key:'savannah',name:'The Savannah',bg:'savannah-battle.jpg',starter:STARTER2,fights:FIGHTS2,elites:[['combine'],['combine'],['combine','duster']],bosses:['titan'],next:"The savannah's rivers run free again. But deep in the Amazon, the Blaze Chairman is burning the rainforest to clear land for cattle, palm oil and gold. Jaguars, sloths and macaws are fleeing the smoke."},
  {key:'rainforest',name:'The Rainforest',bg:'rainforest-battle.jpg',starter:STARTER3,fights:FIGHTS3,elites:[['damcrawler'],['damcrawler','palm']],bosses:['chairman'],next:"The Amazon breathes again. But out at sea, the Petro Kraken is drilling the ocean floor and choking the reefs with oil and plastic. Whales, turtles and seabirds are running out of clean water."},
  {key:'marine',name:'The Ocean',bg:'marine-battle.jpg',starter:STARTER4,fights:FIGHTS4,elites:[['rig'],['rig','barge']],bosses:['kraken']}];
 const biome=()=>BIOMES[R?R.ch||0:0];

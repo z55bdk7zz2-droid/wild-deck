@@ -2366,6 +2366,12 @@
  ],
  "KWS": [
   [
+   "Block",
+   "#2f7090",
+   "Soaks up damage before it hits your HP. Wears off at the start of your next turn.",
+   "Lemming Burrow gives 5 Block."
+  ],
+  [
    "Exposed",
    "#a0527a",
    "Takes 50% more damage from attacks for X turns.",
@@ -2937,6 +2943,9 @@
     ]
    ],
    "elites": [
+    [
+     "combine"
+    ],
     [
      "combine"
     ],
