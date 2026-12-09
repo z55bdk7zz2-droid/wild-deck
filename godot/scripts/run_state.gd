@@ -7,7 +7,10 @@ signal charm_gained(k: String)
 var P: Unit
 var R: RunState      # so generated event code can say g.R
 var deck: Array = []
-var ch := 0
+var ch := 0:
+	set(v):
+		ch = v
+		Data.cur_ch = v
 var map := {}
 var cur := ""
 var floor_i := 0
@@ -25,6 +28,7 @@ var rng := RandomNumberGenerator.new()
 
 func _init() -> void:
 	R = self
+	Data.cur_ch = 0
 	P = Unit.hero()
 	rng.randomize()
 
@@ -78,6 +82,31 @@ func pool(r: String) -> Array:
 	return Data.POOLS[biome().key][r]
 
 
+## 70% of offers come from the current land, the rest from lands already visited.
+func pool_for(r: String) -> Array:
+	var b := ch
+	if ch > 0 and rng.randf() < .3:
+		b = rnd(ch)
+	return Data.POOLS[Data.BIOMES[b].key][r]
+
+
+## The build the deck leans toward ("fang", "hide" or "") once it has 2+ of one kind.
+func lean() -> String:
+	var f := 0
+	var h := 0
+	for id in deck:
+		var a := Data.arch(id)
+		if a == "fang":
+			f += 1
+		elif a == "hide":
+			h += 1
+	if f >= 2 and f > h:
+		return "fang"
+	if h >= 2 and h > f:
+		return "hide"
+	return ""
+
+
 func gain_random(r: String) -> void:
 	var p := pool(r)
 	var id: String = p[rnd(p.size())]
@@ -110,10 +139,15 @@ func reward_opts(elite: bool) -> Array:
 	var guard := 0
 	while out.size() < n and guard < 60:
 		guard += 1
-		var p := pool(pick_rarity(elite))
+		var p := pool_for(pick_rarity(elite))
 		var id: String = p[rnd(p.size())]
 		if not out.has(id):
 			out.append(id)
+	var l := lean()
+	if l != "" and not out.any(func(i): return Data.arch(i) == l):
+		var cand: Array = (pool("common") + pool("uncommon")).filter(func(i): return Data.arch(i) == l and not out.has(i))
+		if cand.size():
+			out[out.size() - 1] = cand[rnd(cand.size())]
 	return out
 
 
@@ -122,7 +156,7 @@ func treasure_opts() -> Array:
 	var guard := 0
 	while out.size() < 3 and guard < 60:
 		guard += 1
-		var p := pool("uncommon" if rng.randf() < .65 else "rare")
+		var p := pool_for("uncommon" if rng.randf() < .65 else "rare")
 		var id: String = p[rnd(p.size())]
 		if not out.has(id):
 			out.append(id)
@@ -140,10 +174,35 @@ func cloud() -> void:
 
 
 # ---- chapters ----
+## Before travelling: upgrade 2 random cards. Returns the upgraded ids.
+func camp_train() -> Array:
+	var ups: Array = []
+	for _i in 2:
+		last_up = ""
+		up_random()
+		if last_up != "":
+			ups.append(last_up)
+	return ups
+
+
+## Before travelling: 3 uncommon/rare animals from the next land.
+func camp_recruit_opts() -> Array:
+	var nb: String = Data.BIOMES[ch + 1].key
+	var out: Array = []
+	var guard := 0
+	while out.size() < 3 and guard < 60:
+		guard += 1
+		var p: Array = Data.POOLS[nb]["uncommon" if rng.randf() < .5 else "rare"]
+		var id: String = p[rnd(p.size())]
+		if not out.has(id):
+			out.append(id)
+	return out
+
+
+## The deck, upgrades and charms carry on; Scout heals to full and gains a little Max HP.
 func next_chapter() -> void:
 	ch += 1
-	deck = Data.BIOMES[ch].starter.duplicate()
-	P.max_hp += 30
+	P.max_hp += Data.CH_HP
 	P.hp = P.max_hp
 	map = gen_map(ch)
 	cur = ""
@@ -210,7 +269,7 @@ func gen_map(c: int) -> Dictionary:
 		if nd.type == "battle":
 			nd.foes = fight_for(nd.r, c)
 		if nd.type == "elite":
-			nd.foes = [bm.elites[rnd(bm.elites.size())]]
+			nd.foes = (bm.elites[rnd(bm.elites.size())] as Array).duplicate()
 	nodes["boss"] = {"id": "boss", "r": rows - 1, "c": (cols - 1) / 2.0, "next": [], "type": "boss",
 		"foes": [bm.bosses[rnd(bm.bosses.size())]], "jx": 0.0, "jy": 0.0}
 	return nodes

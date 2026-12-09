@@ -4,6 +4,9 @@ extends Control
 
 signal tapped(view: CardView)
 
+## Called with the card id when a card is pressed and held (keyword help). Set by the main screen.
+static var on_hold: Callable
+
 const W := 160.0
 const H := 240.0
 
@@ -12,6 +15,10 @@ var index := -1
 var playable := true
 var selected := false
 var _glow: Panel
+var _down := false
+var _held := false
+var _down_at := Vector2.ZERO
+var _hold_timer: SceneTreeTimer
 
 
 func setup(card_id: String) -> CardView:
@@ -66,7 +73,7 @@ func setup(card_id: String) -> CardView:
 		UI.full(em)
 		frame.add_child(em)
 
-	var tx := UI.rich("[center]%s[/center]" % UI.kw(d.d), 15 if long else 17, Color("3a2410"))
+	var tx := UI.rich("[center]%s[/center]" % UI.kw(Data.card_text(id)), 15 if long else 17, Color("3a2410"))
 	tx.position = Vector2(8, 48 + art_h + 4)
 	tx.size = Vector2(W - 16, H - (48 + art_h + 4) - 26)
 	tx.fit_content = false
@@ -83,6 +90,19 @@ func setup(card_id: String) -> CardView:
 	body.add_child(ty)
 	ty.position = Vector2(W / 2 - 40, H - 24)
 	ty.resized.connect(func(): ty.position.x = (W - ty.size.x) / 2)
+
+	var a := Data.arch(id)
+	if a != "":
+		var badge := PanelContainer.new()
+		var bs := UI.sb(Color(Data.ARCH_COL[a]), Color("fff6de"), 2, 6)
+		bs.content_margin_left = 6
+		bs.content_margin_right = 6
+		badge.add_theme_stylebox_override("panel", bs)
+		badge.add_child(UI.label(Data.ARCH_NAME[a], 13, Color.WHITE, "bold"))
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(badge)
+		badge.position = Vector2(W - 44, -10)
+		badge.resized.connect(func(): badge.position.x = W - badge.size.x + 6)
 
 	if d.get("c") != null:
 		var cost := Panel.new()
@@ -105,7 +125,27 @@ func set_state(can_play: bool, is_sel: bool) -> void:
 	modulate = Color.WHITE if can_play else Color(.72, .7, .68)
 
 
+## A tap fires on release; pressing and holding shows the card's keyword help instead.
 func _gui_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		tapped.emit(self)
+		if ev.pressed:
+			_down = true
+			_held = false
+			_down_at = ev.global_position
+			if is_inside_tree() and on_hold.is_valid():
+				_hold_timer = get_tree().create_timer(0.5)
+				_hold_timer.timeout.connect(_on_hold_timeout.bind(_hold_timer))
+		else:
+			var was := _down and not _held
+			_down = false
+			if was:
+				tapped.emit(self)
+	elif ev is InputEventMouseMotion and _down and ev.global_position.distance_to(_down_at) > 24:
+		_down = false
+
+
+func _on_hold_timeout(t: SceneTreeTimer) -> void:
+	if _down and t == _hold_timer:
+		_held = true
+		on_hold.call(id)

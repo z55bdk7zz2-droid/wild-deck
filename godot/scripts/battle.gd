@@ -33,6 +33,9 @@ var antler_used := false
 var antler_now := false
 var end_now := false
 var over := false
+var mul := 1.0        # growth of the card being played (cards from earlier lands hit harder)
+var in_card := false
+var atks := 0         # attacks played this turn (Alpha's Mark)
 
 
 func _init(r: RunState, keys: Array, t: SceneTree = null) -> void:
@@ -43,6 +46,9 @@ func _init(r: RunState, keys: Array, t: SceneTree = null) -> void:
 	tree = t
 	for i in keys.size():
 		var u := Unit.foe(keys[i], i, Data.FOES[keys[i]])
+		if not r.tut:
+			u.max_hp = roundi(u.max_hp * float(Data.FOE_HP[r.ch]))
+			u.hp = u.max_hp
 		u.mi = 0 if (u.boss or u.elite) else r.rnd(u.moves.size())
 		foes.append(u)
 	for j in r.deck.size():
@@ -60,7 +66,7 @@ func _init(r: RunState, keys: Array, t: SceneTree = null) -> void:
 	P.block = 0
 	P.s = {}
 	if r.has("pinecone"):
-		P.s["fer"] = 1
+		P.s["fer"] = Data.cs(1)
 
 
 func _wait(sec: float) -> void:
@@ -104,12 +110,19 @@ func smog_in_hand() -> int:
 	return hand.filter(func(c): return c.id == "smog").size()
 
 
+func foe_atk() -> float:
+	return 1.0 if run.tut else float(Data.FOE_ATK[run.ch])
+
+
 func calc(src: Unit, dst: Unit, base) -> int:
-	var d := int(base) + src.st("fer")
+	var b := int(base)
+	if src != P:
+		b = roundi(b * foe_atk())
+	var d := b + src.st("fer")
 	if src == P and has("claw") and dst.st("exp"):
-		d += 3
+		d += Data.cs(3)
 	if src == P and antler_now:
-		d += 6
+		d += Data.cs(6)
 	if src.key == "baron":
 		d += 3 * (smog_held if busy else smog_in_hand())
 	if src.st("shk") or src.st("chill"):
@@ -139,6 +152,7 @@ func damage(dst: Unit, d: int, pierce = 0, src: Unit = null) -> void:
 
 
 func hit(e: Unit, base, times = 1, pierce = 0) -> void:
+	base = roundi(int(base) * mul)
 	for i in int(times):
 		if e.hp <= 0:
 			break
@@ -146,9 +160,13 @@ func hit(e: Unit, base, times = 1, pierce = 0) -> void:
 
 
 func gain_block(n) -> void:
+	var v := roundi(int(n) * mul)
 	sfx.emit("shield")
-	P.block += int(n)
-	floated.emit(P, "+%d Block" % int(n), "b")
+	P.block += v
+	floated.emit(P, "+%d Block" % v, "b")
+	if in_card and has("shell") and v >= Data.cs(10):
+		for t in alive():
+			damage(t, Data.cs(3))
 
 
 func heal(n) -> void:
@@ -159,6 +177,8 @@ func heal(n) -> void:
 
 
 func apply(u: Unit, k: String, n) -> void:
+	if u == P and k in ["dam", "watch", "thorns", "sting", "fer"]:
+		n = roundi(int(n) * mul)
 	if k != "dam":
 		sfx.emit("status")
 	u.s[k] = u.st(k) + int(n)
@@ -209,9 +229,9 @@ func intent_desc(e: Unit) -> String:
 	if m.has("atk"):
 		p.append("attack for %d%s" % [calc(e, P, m.atk), (" × %d" % int(m.x)) if m.has("x") else ""])
 	if m.has("blk"):
-		p.append("gain %d Block" % int(m.blk))
+		p.append("gain %d Block" % roundi(int(m.blk) * foe_atk()))
 	if m.has("ally"):
-		p.append("give an ally %d Block" % int(m.ally))
+		p.append("give an ally %d Block" % roundi(int(m.ally) * foe_atk()))
 	if m.has("str"):
 		p.append("gain %d Ferocity" % int(m.str))
 	if m.has("shk"):
@@ -221,7 +241,7 @@ func intent_desc(e: Unit) -> String:
 	if m.has("allyStr"):
 		p.append("give every enemy %d Ferocity" % int(m.allyStr))
 	if m.has("allBlk"):
-		p.append("give every enemy %d Block" % int(m.allBlk))
+		p.append("give every enemy %d Block" % roundi(int(m.allBlk) * foe_atk()))
 	if m.has("smog"):
 		p.append("add %d Smog cards to your deck" % int(m.smog))
 	return "%s will use %s: %s." % [e.n, m.nm, ", ".join(p)]
@@ -247,8 +267,11 @@ func start_turn() -> void:
 	energy = 3
 	played = 0
 	packed = 0
+	atks = 0
 	turn += 1
 	P.s.erase("thorns")
+	if has("burr"):
+		P.s["thorns"] = Data.cs(2)
 	var t1 := turn == 1
 	if P.st("dam"):
 		gain_block(P.st("dam"))
@@ -271,9 +294,9 @@ func start_turn() -> void:
 			_finish(true)
 			return
 	if t1 and has("birch"):
-		gain_block(8)
+		gain_block(Data.cs(8))
 	if has("moss"):
-		gain_block(2)
+		gain_block(Data.cs(2))
 	if has("spring") and P.hp < P.max_hp:
 		heal(1)
 	if t1 and has("acorn"):
@@ -313,8 +336,17 @@ func play(i: int, tgt: Unit = null) -> void:
 	if d.t == "atk" and has("antler") and not antler_used:
 		antler_used = true
 		antler_now = true
+	mul = Data.card_mul(c.id)
+	in_card = true
 	GeneratedFx.card(c.id, self, tgt, x)
+	mul = 1.0
+	in_card = false
 	antler_now = false
+	if d.t == "atk":
+		atks += 1
+		if atks == 3 and has("alpha"):
+			energy += 1
+			floated.emit(P, "+1 Energy", "s")
 	played += 1
 	if d.get("pack", 0):
 		packed += 1
@@ -351,7 +383,8 @@ func act(e: Unit) -> void:
 			if P.hp <= 0 or e.hp <= 0:
 				return
 	var chill := e.st("chill") > 0
-	var cb := func(v): return floori(v * .75) if chill else int(v)
+	var fa := foe_atk()
+	var cb := func(v): return floori(roundi(int(v) * fa) * .75) if chill else roundi(int(v) * fa)
 	if m.has("blk"):
 		e.block += cb.call(m.blk)
 		floated.emit(e, "+%d Block" % cb.call(m.blk), "b")

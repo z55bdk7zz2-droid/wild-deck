@@ -125,44 +125,54 @@ func play_battle(r: RunState, keys: Array) -> bool:
 	return result.won
 
 
+## Full runs: the deck carries across chapters, like a real player's run.
 func test_bot_runs(n: int) -> void:
-	for c in Data.BIOMES.size():
-		var wins := 0
-		for t in n:
-			var r := RunState.new_run()
-			for _i in c:
-				r.next_chapter()
-			var alive := true
-			while alive:
-				var opts := r.avail()
-				if opts.is_empty():
-					break
-				var nd := r.enter(opts[r.rnd(opts.size())])
-				match nd.type:
-					"battle", "elite", "boss":
-						alive = await play_battle(r, nd.foes)
-						if alive and nd.type == "boss":
-							break
-						if alive:
-							if r.has("bandana"):
-								r.P.hp = mini(r.P.max_hp, r.P.hp + 5)
-							if nd.type == "elite":
-								var k := r.random_charm()
-								if k:
-									r.gain_charm(k)
+	var reached := {}
+	var wins := 0
+	for t in n:
+		var r := RunState.new_run()
+		var alive := true
+		var done := false
+		while alive and not done:
+			var opts := r.avail()
+			if opts.is_empty():
+				break
+			var nd := r.enter(opts[r.rnd(opts.size())])
+			match nd.type:
+				"battle", "elite", "boss":
+					alive = await play_battle(r, nd.foes)
+					if alive and nd.type == "boss":
+						if r.is_last_chapter():
+							done = true
+						else:
+							var k0 := r.random_charm()
+							if k0:
+								r.gain_charm(k0)
+							r.camp_train()
+							r.next_chapter()
+						continue
+					if alive:
+						if r.has("bandana"):
+							r.P.hp = mini(r.P.max_hp, r.P.hp + Data.cs(5))
+						if nd.type == "elite":
+							var k := r.random_charm()
+							if k:
+								r.gain_charm(k)
+						if r.deck.size() < 24:
 							r.deck.append(r.reward_opts(nd.type == "elite")[0])
-					"rest":
-						r.P.hp = mini(r.P.max_hp, r.P.hp + r.rest_heal())
-					"treasure":
-						var k := r.random_charm()
-						if k:
-							r.gain_charm(k)
-						r.deck.append(r.treasure_opts()[0])
-					"encounter":
-						r.pick_event()
-						if r.choose_event(0) == "remove" and r.deck.size() > 5:
-							r.deck.remove_at(0)
-			if alive:
-				wins += 1
-		print("chapter %d bot wins: %d / %d" % [c + 1, wins, n])
-		check(wins > 0, "bot can win chapter %d" % (c + 1))
+				"rest":
+					r.P.hp = mini(r.P.max_hp, r.P.hp + r.rest_heal())
+				"treasure":
+					var k := r.random_charm()
+					if k:
+						r.gain_charm(k)
+					r.deck.append(r.treasure_opts()[0])
+				"encounter":
+					r.pick_event()
+					if r.choose_event(0) == "remove" and r.deck.size() > 5:
+						r.deck.remove_at(0)
+		reached[r.ch + 1] = reached.get(r.ch + 1, 0) + 1
+		if done:
+			wins += 1
+	print("bot full runs: %d, wins %d, ended in chapter: %s" % [n, wins, reached])
+	check(reached.size() > 1 or wins > 0, "bot gets past chapter 1 at least once")

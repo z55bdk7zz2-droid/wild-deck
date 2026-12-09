@@ -135,6 +135,13 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 .grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0;max-height:58vh;overflow:auto;padding:12px 6px}
 .grid .card{--cw:clamp(88px,22vw,124px);margin:0;cursor:default}
 .card.upg .cn{color:#1f6e2a}
+.grow{font-style:normal;color:#1f6e2a;font-weight:900}
+.arch{position:absolute;right:-.45em;top:-.55em;z-index:3;font:900 .62em/1.5 Nunito,sans-serif;color:#fff;border-radius:6px;padding:0 .45em;border:2px solid #fff6de;box-shadow:0 1px 3px #0007}.arch.fang{background:#c4452f}.arch.hide{background:#2f7090}
+#tip{position:fixed;left:50%;bottom:calc(var(--cw,110px)*1.5 + 40px);transform:translateX(-50%);z-index:12;width:min(94vw,460px);background:linear-gradient(#fff6de,#efdcae);border:3px solid #6b4423;border-radius:12px;padding:6px 10px;font:700 14px/1.3 Nunito,sans-serif;color:#3a2a14;box-shadow:0 4px 14px #0008;pointer-events:none}
+#tip[hidden]{display:none}
+#tip div,#kwpop .kt div{margin:2px 0}#tip b,#kwpop b{color:#fff;border-radius:5px;padding:0 5px;margin-right:4px;font:900 12px/18px Nunito,sans-serif}
+#kwpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#0008}#kwpop .kt{width:min(92vw,440px);background:linear-gradient(#fff6de,#efdcae);border:3px solid #6b4423;border-radius:14px;padding:12px 14px;font:700 15px/1.35 Nunito,sans-serif;color:#3a2a14}#kwpop h3{margin:0 0 6px;font:22px 'Lilita One',sans-serif;color:#2f4f2b;font-weight:400}
+.fit{display:block;font:900 12px Nunito,sans-serif;color:#ffe08a;text-shadow:0 1px 2px #000}
 .charms{display:flex;gap:5px;flex-wrap:wrap}
 .charm{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:radial-gradient(circle at 50% 35%,#fff6de,#e2c58a);border:2px solid var(--wood);box-shadow:0 2px 0 var(--wood2);cursor:pointer;padding:0}
 #charms{position:absolute;left:12px;top:64px;z-index:6;max-width:62vw}
@@ -226,7 +233,7 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 <div class="cr"><button class="pileb disc" id="discBtn" aria-label="Discard pile"><i></i><i></i><i></i><b id="xc">0</b></button>
 <button id="end">End Turn</button></div>
 </div>
-<div id="msg"></div>
+<div id="msg"></div><div id="tip" hidden></div>
 <div id="hand"></div>
 </div>
 <div id="map" hidden>
@@ -537,15 +544,39 @@ const CHARMS={
  claw:{n:'Grizzly Claw',a:'🐾',d:'Your attacks deal 3 more damage to Exposed enemies.'},
  spring:{n:'Hot Spring Stone',a:'♨️',d:'At the start of each turn, heal 1 HP.'},
  cloudberry:{n:'Cloudberries',a:'🍓',d:'Campfires also give +3 Max HP.'},
- compass:{n:'North Star Compass',a:'🧭',d:'Once per run, when you would be knocked out, survive with 20 HP instead.'}
+ compass:{n:'North Star Compass',a:'🧭',d:'Once per run, when you would be knocked out, survive with 20 HP instead.'},
+ shell:{n:'Snapping Turtle Shell',a:'🐢',arch:'hide',d:'Whenever a card gives you 10 or more Block, deal 3 damage to ALL enemies.'},
+ burr:{n:'Burdock Burrs',a:'🌾',arch:'hide',d:'Start each turn with Thorns 2.'},
+ alpha:{n:"Alpha's Mark",a:'🐾',arch:'fang',d:'When you play your 3rd attack in a turn, gain 1 Energy.'},
+ trail:{n:'Scent Trail',a:'👃',arch:'fang',d:'After each fight, upgrade a random card.'}
 };
 const has=k=>!!(R&&R.charms.includes(k));
+// ---- one run across all chapters: card numbers grow with the chapter, enemies get tougher ----
+const SCALE=[1,1.5,2,2.5];               // card power of each biome's animals (Boreal = 1)
+const FOE_HP=[1,1.25,1.35,1.55],FOE_ATK=[1,1.25,1.5,1.75]; // enemy toughness per chapter (playtest: "too easy")
+const CH_HP=20;                          // Max HP gained entering a new chapter (was 30)
+const chI=()=>R?R.ch||0:0;
+const chS=()=>SCALE[chI()];
+const foeHP=()=>R&&R.tut?1:FOE_HP[chI()],foeATK=()=>R&&R.tut?1:FOE_ATK[chI()];
+const bIdx=id=>{const b=CARDS[id].b||'boreal';return Math.max(0,BIOMES.findIndex(x=>x.key===b))};
+const cardMul=id=>CARDS[id].t==='cur'?1:SCALE[chI()]/SCALE[bIdx(id)];
+const scaleDesc=(d,m)=>m===1?d:d.replace(/\b(Deal|deal|Gain|gain|Thorns|Ferocity) (\d+)\b(?! Energy)/g,(_,w,n)=>`${w} <i class="grow">${Math.round(n*m)}</i>`);
+const cs=n=>Math.round(n*chS()); // charm numbers grow with the chapter too
+let MUL=1,inCard=0;
+// ---- two builds: Fang (attack) and Hide (defense). Rewards lean toward the one you collect ----
+const ARCHN={fang:'Fang',hide:'Hide'};
+const arch=id=>{const d=CARDS[baseId(id)];if(!d||d.r==='starter'||d.r==='signature'||d.t==='cur')return null;
+ if(d.t==='atk'||/Ferocity|Pack cards/.test(d.d))return 'fang';if(/Block|Chill|Shaken|Thorns/.test(d.d))return 'hide';return null};
+function lean(){const c={fang:0,hide:0};if(R)for(const id of R.deck){const a=arch(id);if(a)c[a]++}
+ return c.fang>=2&&c.fang>c.hide?'fang':c.hide>=2&&c.hide>c.fang?'hide':null}
+const CHSC=new Set(['bandana','birch','pinecone','moss','antler','claw','shell','burr']);
+const charmDesc=k=>CHSC.has(k)&&chS()!==1?CHARMS[k].d.replace(/\d+/,n=>cs(+n)):CHARMS[k].d;
 function gainCharm(k){setTimeout(()=>sfx('charm'),250);R.charms.push(k);if(k==='honey'){P.max+=10;P.hp+=10}renderCharms(k)}
 function randomCharm(){const left=Object.keys(CHARMS).filter(k=>!CHARMS[k].start&&!R.charms.includes(k));return left.length?left[rnd(left.length)]:null}
-const charmBtn=k=>`<button class="charm" data-charm="${k}" title="${CHARMS[k].n}: ${CHARMS[k].d}">${CHARMS[k].a}</button>`;
+const charmBtn=k=>`<button class="charm" data-charm="${k}" title="${CHARMS[k].n}: ${charmDesc(k)}">${CHARMS[k].a}</button>`;
 function renderCharms(ping){const h=R?R.charms.map(charmBtn).join(''):'';$('#charms').innerHTML=h;$('#mcharms').innerHTML=h;
  if(ping)document.querySelectorAll(`[data-charm="${ping}"]`).forEach(b=>b.classList.add('ping'))}
-const newCharmHTML=k=>`<div class="newcharm">${charmBtn(k)}<div><b>${CHARMS[k].n}</b><br>${CHARMS[k].d}</div></div>`;
+const newCharmHTML=k=>`<div class="newcharm">${charmBtn(k)}<div><b>${CHARMS[k].n}</b><br>${charmDesc(k)}${CHARMS[k].arch?` <small>(${ARCHN[CHARMS[k].arch]} build)</small>`:''}</div></div>`;
 const STARTER2=['jackal-bite','jackal-bite','mongoose-strike','secretary-kick','tortoise-shell','tortoise-shell','tortoise-shell','tortoise-shell','leopard-ambush','weaver-nest','aardvark-dig'];
 const STARTER3=['ocelot-swipe','ocelot-swipe','dart-frog-double','harpy-dive','armadillo-curl','armadillo-curl','armadillo-curl','armadillo-curl','jaguar-ambush','toucan-forage','sloth-hang'];
 const STARTER4=['orca-bite','orca-bite','barracuda-dart','frigatebird-dive','sea-turtle-shell','sea-turtle-shell','sea-turtle-shell','sea-turtle-shell','tiger-shark-ambush','puffin-fishing','octopus-ink'];
@@ -600,7 +631,7 @@ const artHTML=(id,a)=>ART.has(id)?`<img src="art/${id}.jpg" alt="" draggable="fa
 const spriteHTML=(id,a)=>SPRITES.has(id)?`<img src="art/sprites/${id}.png" alt="" draggable="false">`:`<span>${a}</span>`;
 // Multi-word names always take two balanced rows so they stay readable
 const twoRows=n=>{const w=n.split(' ');if(w.length<2)return n;let best=1,bl=1e9;for(let i=1;i<w.length;i++){const l=Math.max(w.slice(0,i).join(' ').length,w.slice(i).join(' ').length);if(l<bl){bl=l;best=i}}return w.slice(0,best).join(' ')+'<br>'+w.slice(best).join(' ')};
-const cardHTML=(id,cls='',attr='')=>{const d=CARDS[id];return `<div class="card ${d.t} r-${d.r} ${d.d.length>36?'long':''} ${d.up?'upg':''} ${cls}" ${attr}>${d.c==null?'':`<div class="cost">${d.c}</div>`}<div class="cn"><span>${twoRows(d.n)}</span></div><div class="art">${artHTML(baseId(id),d.a)}</div><div class="tx"><span>${kw(d.d)}</span></div><div class="ty">${TYPE[d.t]}${d.pack?' · Pack':''}</div></div>`};
+const cardHTML=(id,cls='',attr='')=>{const d=CARDS[id];return `<div class="card ${d.t} r-${d.r} ${d.d.length>36?'long':''} ${d.up?'upg':''} ${cls}" ${attr}>${d.c==null?'':`<div class="cost">${d.c}</div>`}<div class="cn"><span>${twoRows(d.n)}</span></div>${arch(id)?`<div class="arch ${arch(id)}">${ARCHN[arch(id)]}</div>`:''}<div class="art">${artHTML(baseId(id),d.a)}</div><div class="tx"><span>${kw(scaleDesc(d.d,cardMul(id)))}</span></div><div class="ty">${TYPE[d.t]}${d.pack?' · Pack':''}</div></div>`};
 
 // ---- effects queue ----
 const Q=[];
@@ -614,16 +645,16 @@ function flush(){const n={};for(const [id,t,c] of Q.splice(0)){const el=document
 
 // ---- rules ----
 const smogInHand=()=>B.hand.filter(c=>c.id==='smog').length;
-function calc(src,dst,base){let d=base+S(src,'fer');if(src===P&&has('claw')&&S(dst,'exp'))d+=3;if(src===P&&B&&B.antlerNow)d+=6;if(src.smogBonus)d+=src.smogBonus();if(S(src,'shk')||S(src,'chill'))d=Math.floor(d*.75);if(S(dst,'exp'))d=Math.floor(d*1.5);return Math.max(0,d)}
+function calc(src,dst,base){if(src!==P)base=Math.round(base*foeATK());let d=base+S(src,'fer');if(src===P&&has('claw')&&S(dst,'exp'))d+=cs(3);if(src===P&&B&&B.antlerNow)d+=cs(6);if(src.smogBonus)d+=src.smogBonus();if(S(src,'shk')||S(src,'chill'))d=Math.floor(d*.75);if(S(dst,'exp'))d=Math.floor(d*1.5);return Math.max(0,d)}
 function damage(dst,d,pierce,src){const b=pierce?0:Math.min(dst.block,d);dst.block-=b;const h=d-b;sfx(h>0?(dst===P?'hurt':'hit'):'block');const wasAlive=dst.hp>0;dst.hp=Math.max(0,dst.hp-h);if(wasAlive&&dst.hp<=0&&dst!==P)setTimeout(()=>sfx('ko'),120);if(dst===P&&P.hp<=0&&has('compass')&&!R.compassUsed){R.compassUsed=1;P.hp=20;fx(P,'Compass! 20 HP','h')}fx(dst,h>0?'-'+h:'Blocked',h>0?'':'b');shake(dst);
  if(dst===P&&src&&S(P,'thorns')&&src.hp>0)damage(src,S(P,'thorns'))}
-function hit(e,base,times=1,pierce=0){for(let i=0;i<times;i++){if(e.hp<=0)break;damage(e,calc(P,e,base),pierce)}}
-function gainBlock(n){sfx('shield');P.block+=n;fx(P,'+'+n+' Block','b')}
+function hit(e,base,times=1,pierce=0){base=Math.round(base*MUL);for(let i=0;i<times;i++){if(e.hp<=0)break;damage(e,calc(P,e,base),pierce)}}
+function gainBlock(n){n=Math.round(n*MUL);sfx('shield');P.block+=n;fx(P,'+'+n+' Block','b');if(inCard&&has('shell')&&n>=cs(10))alive().forEach(t=>damage(t,cs(3)))}
 function heal(n){sfx('heal');const h=Math.min(n,P.max-P.hp);P.hp+=h;fx(P,'+'+h+' HP','h')}
-function apply(u,k,n){if(k!=='dam')sfx('status');u.s[k]=S(u,k)+n;fx(u,'+'+n+' '+STAT[k][0],k==='chill'?'c':'s')}
+function apply(u,k,n){if(u===P&&['dam','watch','thorns','sting','fer'].includes(k))n=Math.round(n*MUL);if(k!=='dam')sfx('status');u.s[k]=S(u,k)+n;fx(u,'+'+n+' '+STAT[k][0],k==='chill'?'c':'s')}
 function draw(n){for(let i=0;i<n;i++){if(B.hand.length>=10)break;if(!B.draw.length){if(!B.disc.length)break;B.draw=shuffle(B.disc);B.disc=[]}const c=B.draw.pop();B.fresh.add(c.u);B.hand.push(c)}}
 function tick(u){for(const k of ['shk','exp','chill'])if(u.s[k]){u.s[k]--;if(!u.s[k])delete u.s[k]}}
-function intentDesc(e){const m=e.moves[e.mi],p=[];if(m.atk!=null)p.push(`attack for ${calc(e,P,m.atk)}${m.x?' × '+m.x:''}`);if(m.blk)p.push(`gain ${m.blk} Block`);if(m.ally)p.push(`give an ally ${m.ally} Block`);if(m.str)p.push(`gain ${m.str} Ferocity`);if(m.shk)p.push(`make you Shaken for ${m.shk} turn${m.shk>1?'s':''}`);if(m.exp)p.push(`make you Exposed for ${m.exp} turns`);if(m.allyStr)p.push(`give every enemy ${m.allyStr} Ferocity`);if(m.allBlk)p.push(`give every enemy ${m.allBlk} Block`);if(m.smog)p.push(`add ${m.smog} Smog cards to your deck`);return `${e.n} will use ${m.nm}: ${p.join(', ')}.`}
+function intentDesc(e){const m=e.moves[e.mi],p=[];if(m.atk!=null)p.push(`attack for ${calc(e,P,m.atk)}${m.x?' × '+m.x:''}`);if(m.blk)p.push(`gain ${Math.round(m.blk*foeATK())} Block`);if(m.ally)p.push(`give an ally ${Math.round(m.ally*foeATK())} Block`);if(m.str)p.push(`gain ${m.str} Ferocity`);if(m.shk)p.push(`make you Shaken for ${m.shk} turn${m.shk>1?'s':''}`);if(m.exp)p.push(`make you Exposed for ${m.exp} turns`);if(m.allyStr)p.push(`give every enemy ${m.allyStr} Ferocity`);if(m.allBlk)p.push(`give every enemy ${Math.round(m.allBlk*foeATK())} Block`);if(m.smog)p.push(`add ${m.smog} Smog cards to your deck`);return `${e.n} will use ${m.nm}: ${p.join(', ')}.`}
 function intentHTML(e){const m=e.moves[e.mi];let h='';if(m.atk!=null)h+=`<span class="ia">${ICON.sword}${calc(e,P,m.atk)}${m.x?'×'+m.x:''}</span>`;if(m.blk||m.ally||m.allBlk)h+=`<span class="ibk">${ICON.shield}</span>`;if(m.str||m.allyStr)h+=`<span class="iu">${ICON.up}</span>`;if(m.shk||m.exp)h+=`<span class="id">${ICON.drop}</span>`;if(m.smog)h+=`<span class="ism">${ICON.cloud}</span>`;return h}
 
 // ---- rendering ----
@@ -642,15 +673,19 @@ function renderHand(){const h=$('#hand'),n=B.hand.length,mid=(n-1)/2;let k=0;
  h.innerHTML=B.hand.map((c,i)=>{const d=CARDS[c.id],ok=!B.busy&&d.c!=null&&d.c<=B.energy,fr=B.fresh.has(c.u);const rot=(i-mid)*(n>6?2.5:4),y=Math.abs(i-mid)**2*2.2;
   return cardHTML(c.id,`${ok?'ok':'no'} ${B.sel===c.u?'sel':''} ${fr?'in':''}`,`data-i="${i}" style="transform:rotate(${rot}deg) translateY(${y}px);${fr?`animation-delay:${k++*80}ms`:''}"`)}).join('');
  B.fresh.clear();const first=h.firstElementChild;if(first){const cw=first.offsetWidth,W=h.clientWidth-16;h.style.setProperty('--ov',Math.min(3,(W-n*cw)/(2*n))+'px')}}
+function kwTips(id){const d=CARDS[id],t=d.d,out=[];for(const [n,c,txt] of KWS){const hitk=n==='Pack'?d.pack:n==='Release'?d.ex:n==='Power'?d.t==='pwr':n==='Smog'?id==='smog':new RegExp('\\b'+n+'\\b').test(t);if(hitk)out.push(`<div><b style="background:${c}">${n}</b>${txt.replace('X','N')}</div>`)}
+ if(cardMul(id)>1)out.push(`<div><b style="background:#1f6e2a">Grown</b>This animal is from an earlier chapter. Its numbers grew ×${cardMul(id).toFixed(2).replace(/\.?0+$/,'')} to keep up.</div>`);
+ if(arch(id))out.push(`<div><b style="background:${arch(id)==='fang'?'#c4452f':'#2f7090'}">${ARCHN[arch(id)]}</b>${arch(id)==='fang'?'Attack build: damage, Pack, Ferocity.':'Defense build: Block, Thorns, Chill, Shaken.'}</div>`);return out.join('')}
+function renderTip(){const t=$('#tip');const c=B&&B.sel!=null&&B.hand.find(x=>x.u===B.sel);const h=c?kwTips(c.id):'';t.innerHTML=h;t.hidden=!h}
 function render(){$('#hp').textContent=`${P.hp} / ${P.max}`;$('#dk').textContent=R?R.deck.length:STARTER.length;if(R)renderRoute();
- if(!B)return;[P,...B.foes].forEach(updateUnit);$('#en').textContent=`${B.energy}/3`;$('#dc').textContent=B.draw.length;$('#xc').textContent=B.disc.length;$('#end').disabled=B.busy;renderHand()}
+ if(!B)return;[P,...B.foes].forEach(updateUnit);$('#en').textContent=`${B.energy}/3`;$('#dc').textContent=B.draw.length;$('#xc').textContent=B.disc.length;$('#end').disabled=B.busy;renderHand();renderTip()}
 
 // ---- battle flow ----
 function startBattle(keys){
- B={foes:keys.map((k,i)=>{const f=FOES[k];const e={...f,key:k,id:'u'+i,max:f.hp,hp:f.hp,block:0,s:{},mi:(f.boss||f.elite)?0:rnd(f.moves.length)};if(k==='baron')e.smogBonus=()=>3*(B.busy?B.smogHeld:smogInHand());return e}),
+ B={foes:keys.map((k,i)=>{const f=FOES[k],hp=Math.round(f.hp*foeHP());const e={...f,key:k,id:'u'+i,max:hp,hp,block:0,s:{},mi:(f.boss||f.elite)?0:rnd(f.moves.length)};if(k==='baron')e.smogBonus=()=>3*(B.busy?B.smogHeld:smogInHand());return e}),
   draw:shuffle(R.deck.map((id,j)=>({id,u:j}))),hand:[],disc:[],exh:[],energy:3,turn:0,busy:true,sel:null,fresh:new Set(),uid:R.deck.length,smogHeld:0};
  if(R&&R.tut){B.draw=R.deck.map((id,j)=>({id,u:j})).reverse();const e=B.foes[0];e.hp=e.max=24;e.mi=0;e.moves=[{nm:'Buzz',atk:7},{nm:'Buzz',atk:6},{nm:'Rev Up',blk:4}]}
- P.block=0;P.s={};if(has('pinecone'))P.s.fer=1;$('#ov').hidden=true;buildField();say('');render();
+ P.block=0;P.s={};if(has('pinecone'))P.s.fer=cs(1);$('#ov').hidden=true;buildField();say('');render();
  const big=B.foes.find(e=>e.boss||e.elite);if(big)bossIntro(big).then(startTurn);else startTurn()}
 const QUIPS={baron:'Profits up, forests down!',tycoon:'Every tree has a price tag.',titan:'Every last drop is for sale.',chairman:'Burn it all. Bill it later.',kraken:'The ocean is just a really big pipeline.',rig:'Drill, baby, drill.',truck:'Clear the road, critters.',harvester:'Nothing grows back fast enough.',combine:'One crop. One owner.',damcrawler:'This river works for us now.'};
 async function bossIntro(e){const el=document.createElement('div');el.id='bossintro';el.className=e.boss?'boss':'elite';
@@ -658,21 +693,21 @@ async function bossIntro(e){const el=document.createElement('div');el.id='bossin
  document.body.appendChild(el);sfx(e.boss?'bossin':'elitein');const u=document.getElementById(e.id);if(u)u.style.opacity=0;
  await new Promise(r=>setTimeout(r,e.boss?2300:1500));el.classList.add('out');if(u){u.style.opacity='';u.classList.add('land')}
  await new Promise(r=>setTimeout(r,350));el.remove()}
-function startTurn(){P.block=0;B.energy=3;B.played=0;B.packed=0;B.turn++;delete P.s.thorns;const t1=B.turn===1;
+function startTurn(){P.block=0;B.energy=3;B.played=0;B.packed=0;B.atks=0;B.turn++;delete P.s.thorns;if(has('burr'))P.s.thorns=cs(2);const t1=B.turn===1;
  if(S(P,'dam')){gainBlock(S(P,'dam'));delete P.s.dam}if(S(P,'stash')){B.energy+=S(P,'stash');delete P.s.stash}if(S(P,'watch'))gainBlock(S(P,'watch'));if(S(P,'mist'))alive().forEach(t=>apply(t,'chill',S(P,'mist')));if(S(P,'sting')){alive().forEach(t=>damage(t,S(P,'sting'),0));if(!alive().length){B.busy=true;render();flush();setTimeout(winBattle,900);return}}
- if(t1&&has('birch'))gainBlock(8);if(has('moss'))gainBlock(2);if(has('spring')&&P.hp<P.max)heal(1);if(t1&&has('acorn'))B.energy++;
+ if(t1&&has('birch'))gainBlock(cs(8));if(has('moss'))gainBlock(cs(2));if(has('spring')&&P.hp<P.max)heal(1);if(t1&&has('acorn'))B.energy++;
  if(t1&&has('feather'))B.foes.forEach(e=>apply(e,'exp',1));
  draw(5+S(P,'mig')+(t1&&has('snowshoe')?2:0));B.busy=false;banner('Your Turn');sfx('turn');render();flush();say('Tap a card to pick it up.')}
 async function play(i,tgt){const c=B.hand[i],d=CARDS[c.id];if(B.busy||d.c==null||d.c>B.energy)return;
  const el=$('#hand').children[i];if(el){const r=el.getBoundingClientRect(),w=document.createElement('div');w.innerHTML=cardHTML(c.id);const g=w.firstElementChild;g.classList.add('fly');g.style.cssText+=`left:${r.left}px;top:${r.top}px;--cw:${el.offsetWidth}px`;$('#fx').appendChild(g);setTimeout(()=>g.remove(),500)}
  const x={first:B.played===0,pack:B.packed>0};
- sfx(d.t==='atk'?'swing':'card');B.energy-=d.c;B.hand.splice(i,1);B.sel=null;if(d.t==='atk'&&has('antler')&&!B.antlerUsed){B.antlerUsed=1;B.antlerNow=1}d.f(tgt,x);B.antlerNow=0;B.played++;if(d.pack)B.packed++;
+ sfx(d.t==='atk'?'swing':'card');B.energy-=d.c;B.hand.splice(i,1);B.sel=null;if(d.t==='atk'&&has('antler')&&!B.antlerUsed){B.antlerUsed=1;B.antlerNow=1}MUL=cardMul(c.id);inCard=1;d.f(tgt,x);MUL=1;inCard=0;B.antlerNow=0;B.played++;if(d.pack)B.packed++;if(d.t==='atk'&&++B.atks===3&&has('alpha')){B.energy++;fx(P,'+1 Energy','s')}
  (d.t==='pwr'||d.ex?B.exh:B.disc).push(c);say('');render();flush();
  if(!alive().length){B.busy=true;render();await sleep(900);return winBattle()}
  if(B.endNow){B.endNow=0;await sleep(400);endTurn()}}
 async function act(e){const m=e.moves[e.mi],el=document.getElementById(e.id);
  if(m.atk!=null)for(let i=0;i<(m.x||1);i++){el.classList.remove('lunge');void el.offsetWidth;el.classList.add('lunge');await sleep(180);damage(P,calc(e,P,m.atk),0,e);render();flush();await sleep(280);if(P.hp<=0||e.hp<=0)return}
- const cb=v=>S(e,'chill')?Math.floor(v*.75):v;
+ const cb=v=>{v=Math.round(v*foeATK());return S(e,'chill')?Math.floor(v*.75):v};
  if(m.blk){e.block+=cb(m.blk);fx(e,'+'+cb(m.blk)+' Block','b')}
  if(m.ally){const a=alive().find(o=>o!==e)||e;a.block+=cb(m.ally);fx(a,'+'+cb(m.ally)+' Block','b')}
  if(m.str)apply(e,'fer',m.str);if(m.shk)apply(P,'shk',m.shk);if(m.exp)apply(P,'exp',m.exp);
@@ -694,7 +729,7 @@ const STORY=[['1-forest-home','The forest was home','For as long as anyone could
 function story(i=0,then='start'){const [img,h,t]=STORY[i],last=i===STORY.length-1;ov(`${storyImg(img)}<h2>${h}</h2><p>${t}</p><div class="dots">${STORY.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><button class="btn" data-act="${last?then:'story'}" data-i="${i+1}" data-then="${then}">${last?(then==='start'?'Start the run':'Back'):'Next'}</button> ${last?'':`<button class="btn alt" data-act="${then}">Skip</button>`}`);store.set('seenIntro',1)}
 function title(){ov(`<img class="logo" src="art/logo.png" alt="Wild Deck"><div class="sub">The Boreal Forest · The Savannah · The Rainforest · The Ocean</div>
  <div class="hero-art">${['wolf-bite','grizzly-maul','moose-charge'].map(id=>cardHTML(id)).join('')}</div>
- <p class="note">You start with a small deck of 11 cards. Animals like these join after you win a fight: pick 1 of 3.</p>
+ <p class="note">You start with a small deck of 11 cards. Animals like these join after you win a fight: pick 1 of 3, or skip. Your deck travels with you through all four lands.</p>
  <p>Machines are tearing up the taiga. Pick your own path across the forest map: battles, encounters, treasure and campfires, then a boss. Beat it, and the journey continues to the Savannah, the Amazon and the Ocean.</p>
  ${(()=>{const sv=store.get('run',null);return sv&&sv.v===1?`<button class="btn" data-act="cont">Continue run</button> <button class="btn alt" data-act="startNew">New run</button>`:`<button class="btn" data-act="start">Start run</button>`})()} <button class="btn alt" data-act="tut">Tutorial</button> <button class="btn alt" data-act="help">How to play</button> <button class="btn alt" data-act="storyT">Story</button> <button class="btn alt" data-act="ch2">Start at Chapter 2</button> <button class="btn alt" data-act="ch3">Start at Chapter 3</button> <button class="btn alt" data-act="ch4">Start at Chapter 4</button>
  ${(()=>{const sv=store.get('run',null);return sv&&sv.v===1?`<p class="note">Saved run: floor ${sv.R.floor+1} of ${ROWS}, ${sv.P.hp} HP, ${sv.R.deck.length} cards. Starting a new run replaces it.</p>`:''})()}
@@ -704,7 +739,10 @@ function help(){ov(`<h2>How to play</h2><div class="howto">
  <p><b>Your turn.</b> You get 3 Energy and draw 5 cards. Each card's cost is in its gold coin. Tap a card to pick it up, then tap an enemy to play an attack, or tap the card again to play a skill or power. Tap End Turn when you're done; cards left in your hand are discarded.</p>
  <p><b>Enemy turn.</b> The bubble over each enemy shows its next move: ${ICON.sword} attack (with damage), ${ICON.shield} Block, ${ICON.up} power up, ${ICON.drop} weaken you, ${ICON.cloud} add Smog. Tap an enemy to read its move in words.</p>
  <p><b>Block</b> soaks up damage and disappears at the start of your next turn. Your HP carries over between fights.</p>
- <p><b>The map.</b> Pick a path one stop at a time. Battle: a fight, then pick 1 of 3 new animals. Elite: a tougher fight with rarer animals. Encounter: a short story choice. Rest: heal, upgrade a card, or gain Max HP. Treasure: a charm and a rare animal. Boss: the Smokestack Baron or the Timber Tycoon.</p>
+ <p><b>The map.</b> Pick a path one stop at a time. Battle: a fight, then pick 1 of 3 new animals. Elite: a tougher fight with rarer animals. Encounter: a short story choice. Rest: heal, upgrade a card, or release (remove) a card. Treasure: a charm and a rare animal. Boss: the Smokestack Baron or the Timber Tycoon.</p>
+ <p><b>One long run.</b> Your deck, upgrades and charms travel with you through all four lands. Each new land heals Scout to full and adds Max HP, but the machines get tougher. Older animals grow stronger to keep up (their grown numbers show in green).</p>
+ <p><b>Builds.</b> Most animals lean <b>Fang</b> (attack: damage, Pack, Ferocity) or <b>Hide</b> (defense: Block, Thorns, Chill). Once you collect a few of one kind, rewards offer more of it. Skip rewards and release weak cards to keep your deck sharp.</p>
+ <p><b>Keywords.</b> Pick up a card to see what its keywords mean. Press and hold any card to read it anywhere.</p>
  <p><b>Charms</b> are passive items, shown under your HP. Scout starts with a bandana; elites and treasure give more. Tap a charm to read it.</p></div>
  <button class="btn alt" data-act="kw">Keywords</button> ${backBtn()}`)}
 const KWS=[
@@ -726,7 +764,7 @@ const KWS=[
  ['Smog','#5b5e66','An unplayable card the Smokestack Baron adds to your deck. Each Smog in your hand makes him hit 3 harder.','Play other cards fast and keep your hand moving.']];
 function keywords(){ov(`<h2>Keywords</h2><div class="kwl">${KWS.map(([n,c,d,x])=>`<div><span style="background:${c}">${n}</span><p>${d}<small>${x}</small></p></div>`).join('')}</div><button class="btn alt" data-act="help">How to play</button> ${backBtn()}`)}
 function pauseMenu(){paused=true;ov(`<h2>Paused</h2><div class="pmenu"><button class="btn" data-act="resume">Resume</button><button class="btn alt" data-act="help">How to play</button><button class="btn alt" data-act="kw">Keywords</button><button class="btn alt" data-act="tutP">Tutorial</button><button class="btn alt" data-act="deck">Your deck</button><button class="btn alt" data-act="charms">Your charms</button><div class="tog"><button class="btn alt" data-act="tsfx">Sound: ${OPT.sfx?'On':'Off'}</button><button class="btn alt" data-act="tmus">Music: ${OPT.music?'On':'Off'}</button></div><button class="btn alt" data-act="restart">Restart run</button><button class="btn alt" data-act="quitY">Save and quit</button></div>`)}
-function charmList(){ov(`<h2>Your charms</h2><div class="clist">${R.charms.map(k=>`<div>${charmBtn(k)}<p><b>${CHARMS[k].n}</b><br>${CHARMS[k].d}</p></div>`).join('')}</div><p class="note">Elites and treasure caches give new charms.</p><button class="btn" data-act="pause">Back</button>`)}
+function charmList(){ov(`<h2>Your charms</h2><div class="clist">${R.charms.map(k=>`<div>${charmBtn(k)}<p><b>${CHARMS[k].n}</b><br>${charmDesc(k)}</p></div>`).join('')}</div><p class="note">Elites and treasure caches give new charms.</p><button class="btn" data-act="pause">Back</button>`)}
 function resume(){paused=false;$('#ov').hidden=true}
 function confirmBox(t,act,sub){ov(`<h2>${t}</h2><p>${sub||"This run's progress will be lost."}</p><button class="btn" data-act="${act}">Yes</button> <button class="btn alt" data-act="pause">No, go back</button>`)}
 const newHero=()=>({id:'up',n:'Scout',a:'🐕',hp:60,max:60,block:0,s:{}});
@@ -738,14 +776,14 @@ const SW1='<path d="M2.5 2.5h3.5l10 10-3.5 3.5-10-10z"/><path d="M11.5 17.5l6-6 
 const SWORDS=SW1+'<g transform="matrix(-1 0 0 1 24 0)">'+SW1+'</g>';
 const MAPICON={battle:SWORDS,elite:SWORDS,encounter:PAWP,rest:'<path fill-rule="evenodd" d="M12 3 2 21h20zM12 11l-3 10h6z"/>',treasure:'<path fill-rule="evenodd" d="M3 9h18v11H3zM10 12h4v4h-4z"/><path d="M5 4h14l2 4H3z"/>',boss:'<path fill-rule="evenodd" d="M3 3l4 4h10l4-4v10a9 8 0 0 1-18 0zM8 11l3 2-3 1zM16 11l-3 2 3 1z"/>'};
 const NODE={battle:['Battle','#c9452f','#fff6de'],elite:['Elite','#5a140e','#ffb08a'],encounter:['Encounter','#6f9e4c','#fff6de'],rest:['Rest','#e8a43a','#4a2a05'],treasure:['Treasure','#f2c14e','#5a3510'],boss:['Boss','#2a100c','#ff6a4d']};
-const FIGHTS=[[['saw'],['raccoon'],['drone'],['poacher']],[['raccoon','saw'],['dozer'],['fatcat','drone'],['pipe'],['sprayer'],['poacher','drone']],[['dozer','raccoon'],['saw','raccoon'],['drill'],['fatcat','pipe'],['drone','drone'],['sprayer','poacher'],['sprayer','raccoon']]];
-const FIGHTS2=[[['fencer'],['duster'],['jeep']],[['lawyer','fencer'],['pump'],['jeep','duster'],['duster','duster']],[['pump','lawyer'],['jeep','fencer'],['duster','pump'],['lawyer','jeep']]];
-const FIGHTS3=[[['torch'],['palm'],['smuggler']],[['palm','torch'],['dredge'],['rancher'],['smuggler','palm']],[['rancher','palm'],['dredge','torch'],['smuggler','torch'],['rancher','smuggler']]];
-const FIGHTS4=[[['barge'],['slick'],['finner']],[['barge','slick'],['trawler'],['whaler'],['finner','barge']],[['whaler','barge'],['trawler','slick'],['finner','slick'],['whaler','finner']]];
-const BIOMES=[{key:'boreal',name:'The Boreal Forest',bg:'boreal-battle.jpg',starter:STARTER,fights:FIGHTS,elites:['truck','harvester'],bosses:['baron','tycoon'],next:"The machines are gone and the Boreal animals are coming home. But far to the south, Thirst Corp is draining the savannah's rivers dry, and the lions, elephants and zebras are running out of water."},
- {key:'savannah',name:'The Savannah',bg:'savannah-battle.jpg',starter:STARTER2,fights:FIGHTS2,elites:['combine'],bosses:['titan'],next:"The savannah's rivers run free again. But deep in the Amazon, the Blaze Chairman is burning the rainforest to clear land for cattle, palm oil and gold. Jaguars, sloths and macaws are fleeing the smoke."},
- {key:'rainforest',name:'The Rainforest',bg:'rainforest-battle.jpg',starter:STARTER3,fights:FIGHTS3,elites:['damcrawler'],bosses:['chairman'],next:"The Amazon breathes again. But out at sea, the Petro Kraken is drilling the ocean floor and choking the reefs with oil and plastic. Whales, turtles and seabirds are running out of clean water."},
- {key:'marine',name:'The Ocean',bg:'marine-battle.jpg',starter:STARTER4,fights:FIGHTS4,elites:['rig'],bosses:['kraken']}];
+const FIGHTS=[[['saw'],['raccoon','drone'],['drone','drone'],['poacher']],[['raccoon','saw'],['dozer'],['fatcat','drone'],['pipe','raccoon'],['sprayer','drone'],['poacher','drone'],['saw','saw']],[['dozer','raccoon'],['saw','raccoon'],['drill'],['fatcat','pipe'],['drone','drone'],['sprayer','poacher'],['sprayer','raccoon'],['saw','raccoon','drone']]];
+const FIGHTS2=[[['fencer'],['duster','duster'],['jeep'],['lawyer','duster']],[['lawyer','fencer'],['pump','duster'],['jeep','duster'],['duster','duster'],['fencer','fencer']],[['pump','lawyer'],['jeep','fencer'],['duster','pump'],['lawyer','jeep'],['duster','duster','fencer'],['lawyer','fencer','duster']]];
+const FIGHTS3=[[['torch'],['palm','palm'],['smuggler'],['torch','palm']],[['palm','torch'],['dredge','palm'],['rancher'],['smuggler','palm'],['torch','torch']],[['rancher','palm'],['dredge','torch'],['smuggler','torch'],['rancher','smuggler'],['palm','torch','palm']]];
+const FIGHTS4=[[['barge'],['slick','barge'],['finner'],['slick']],[['barge','slick'],['trawler','barge'],['whaler'],['finner','barge'],['slick','slick']],[['whaler','barge'],['trawler','slick'],['finner','slick'],['whaler','finner'],['barge','slick','barge']]];
+const BIOMES=[{key:'boreal',name:'The Boreal Forest',bg:'boreal-battle.jpg',starter:STARTER,fights:FIGHTS,elites:[['truck'],['truck','raccoon'],['harvester']],bosses:['baron','tycoon'],next:"The machines are gone and the Boreal animals are coming home. But far to the south, Thirst Corp is draining the savannah's rivers dry, and the lions, elephants and zebras are running out of water."},
+ {key:'savannah',name:'The Savannah',bg:'savannah-battle.jpg',starter:STARTER2,fights:FIGHTS2,elites:[['combine'],['combine','duster']],bosses:['titan'],next:"The savannah's rivers run free again. But deep in the Amazon, the Blaze Chairman is burning the rainforest to clear land for cattle, palm oil and gold. Jaguars, sloths and macaws are fleeing the smoke."},
+ {key:'rainforest',name:'The Rainforest',bg:'rainforest-battle.jpg',starter:STARTER3,fights:FIGHTS3,elites:[['damcrawler'],['damcrawler','palm']],bosses:['chairman'],next:"The Amazon breathes again. But out at sea, the Petro Kraken is drilling the ocean floor and choking the reefs with oil and plastic. Whales, turtles and seabirds are running out of clean water."},
+ {key:'marine',name:'The Ocean',bg:'marine-battle.jpg',starter:STARTER4,fights:FIGHTS4,elites:[['rig'],['rig','barge']],bosses:['kraken']}];
 const biome=()=>BIOMES[R?R.ch||0:0];
 function setScene(){const b=biome();document.documentElement.style.setProperty('--bgimg',`url(art/${b.bg})`);$('#mtitle').innerHTML=`Chapter ${(R?R.ch||0:0)+1}<b>${b.name}</b>`}
 const fightFor=(r,ch)=>{const p=BIOMES[ch].fights[r<1?0:r<4?1:2];return p[rnd(p.length)]};
@@ -765,7 +803,7 @@ function genMap(ch=0){const nodes={},K=(r,c)=>r+'-'+c,BM=BIOMES[ch];
    let nc=Math.max(0,Math.min(COLS-1,c+rnd(3)-1));
    if(nc!==c&&nodes[K(r,nc)]&&nodes[K(r,nc)].next.includes(K(r+1,c)))nc=c; // no crossing paths
    if(!n.next.includes(K(r+1,nc)))n.next.push(K(r+1,nc));c=nc}}
- for(const n of Object.values(nodes)){n.type=pickType(n.r);if(n.type==='battle')n.foes=fightFor(n.r,ch);if(n.type==='elite')n.foes=[BM.elites[rnd(BM.elites.length)]]}
+ for(const n of Object.values(nodes)){n.type=pickType(n.r);if(n.type==='battle')n.foes=fightFor(n.r,ch);if(n.type==='elite')n.foes=[...BM.elites[rnd(BM.elites.length)]]}
  nodes.boss={id:'boss',r:ROWS-1,c:(COLS-1)/2,next:[],type:'boss',foes:[BM.bosses[rnd(BM.bosses.length)]],jx:0,jy:0};
  return nodes}
 const avail=()=>R.cur?R.map[R.cur].next:Object.values(R.map).filter(n=>n.r===0).map(n=>n.id);
@@ -796,7 +834,7 @@ const TUT=[
  {t:'Now play Lemming Burrow: tap it, then tap it again. It gives Block, which soaks up damage until your next turn.',hl:'#hand',wait:()=>P.block>0},
  {t:'You have 1 Energy left. Play Goshawk Dive on the bot, then tap End Turn.',hl:'#end',wait:()=>B.turn>=2},
  {t:'Your Block absorbed the hit! Block wears off at the start of your turn, so gain it when an attack is coming.'},
- {t:'Goshawk Dive also gave the bot Chill, so it hits softer. Tap any unit to read its statuses. All keywords are listed in the pause menu.',hl:'#helpBtn'},
+ {t:'Goshawk Dive also gave the bot Chill, so it hits softer. Tap any unit to read its statuses. When you pick up a card, its keywords are explained above your hand.',hl:'#helpBtn'},
  {t:'Canada Jay Cache costs 0 and draws a card. Now finish the bot off!',hl:'#hand',wait:()=>!alive().length}];
 let tutI=0,tutTimer=null;
 function startTutorial(then='title'){paused=false;$('#ov').hidden=true;$('#map').hidden=true;P=newHero();
@@ -822,26 +860,33 @@ function loadRun(){const sv=store.get('run',null);if(!sv||sv.v!==1)return false;
 
 // ---- screens ----
 function pickRarity(elite){const r=Math.random();return elite?(r<.3?'common':r<.8?'uncommon':'rare'):(r<.6?'common':r<.9?'uncommon':'rare')}
-function rewardOpts(elite){const out=[],n=has('amber')?4:3;let guard=0;while(out.length<n&&guard++<60){const p=POOL[pickRarity(elite)],id=p[rnd(p.length)];if(!out.includes(id))out.push(id)}return out}
-const choiceHTML=ids=>`<div class="choices pick">${ids.map(id=>`<div>${cardHTML(id,'','data-act="pick" data-id="'+id+'"')}<span class="rar">${CARDS[id].r[0].toUpperCase()+CARDS[id].r.slice(1)}</span></div>`).join('')}</div>`;
+// 70% of offers come from the current land, the rest from lands already visited
+const poolFor=r=>{const c=chI(),b=c>0&&Math.random()<.3?rnd(c):c;return POOLS[BIOMES[b].key][r]};
+function rewardOpts(elite){const out=[],n=has('amber')?4:3;let guard=0;while(out.length<n&&guard++<60){const p=poolFor(pickRarity(elite)),id=p[rnd(p.length)];if(!out.includes(id))out.push(id)}
+ const l=lean();if(l&&!out.some(id=>arch(id)===l)){const p=POOL.common.concat(POOL.uncommon).filter(id=>arch(id)===l&&!out.includes(id));if(p.length)out[out.length-1]=p[rnd(p.length)]}return out}
+const choiceHTML=(ids,act='pick')=>{const l=lean();return `<div class="choices pick">${ids.map(id=>`<div>${cardHTML(id,'','data-act="'+act+'" data-id="'+id+'"')}<span class="rar">${CARDS[id].r[0].toUpperCase()+CARDS[id].r.slice(1)}${l&&arch(id)===l?`<span class="fit">Fits your ${ARCHN[l]} build</span>`:''}</span></div>`).join('')}</div>`};
 function winBattle(){B.busy=true;if(R&&R.tut){sfx('fanfare');return setTimeout(()=>tutEnd(true),500)}const n=R.map[R.cur];music.set('calm');if(n.type==='boss'&&R.ch<BIOMES.length-1){sfx('fanfare');render();return chapterClear()}if(n.type==='boss'){sfx('fanfare');clearSave();render();celebrate(true);return ov(`<h1>The wild is saved!</h1>${storyImg('victory-final')}<p>${({baron:"The Smokestack Baron's chimneys go cold.",tycoon:"The Timber Tycoon's sawmill grinds to a halt.",titan:"The Thirst Titan's pumps sputter out.",chairman:"The Blaze Chairman's fires hiss out in the rain.",kraken:"The Petro Kraken sinks with its last barrel of oil. From the north woods to the savannah, the Amazon and the open ocean, the wild is breathing again."})[n.foes[0]]} Scout finished with ${P.hp} HP and a deck of ${R.deck.length} cards.</p><button class="btn" data-act="start">Play again</button>`)}
- sfx('win');const el=n.type==='elite';let extra='';if(has('bandana')&&P.hp<P.max){const h=Math.min(5,P.max-P.hp);P.hp+=h;extra+=`<p class="note">🧣 Scout's Bandana: healed ${h} HP.</p>`}
+ sfx('win');const el=n.type==='elite';let extra='';if(has('trail')){R.lastUp=null;upRandom();if(R.lastUp)extra+=`<p class="note">👃 Scent Trail: ${CARDS[R.lastUp].n} is upgraded.</p>`}if(has('bandana')&&P.hp<P.max){const h=Math.min(cs(5),P.max-P.hp);P.hp+=h;extra+=`<p class="note">🧣 Scout's Bandana: healed ${h} HP.</p>`}
  if(el){const k=randomCharm();if(k){gainCharm(k);extra+=`<p>The machine dropped a charm!</p>`+newCharmHTML(k)}}render();
- ov(`<h2>${el?'Elite defeated!':'Victory!'}</h2>${extra}<p>Choose an animal to join your deck.${el?' Elite fights offer rarer animals.':''}</p>${choiceHTML(rewardOpts(el))}<button class="btn alt" data-act="skip">Skip</button>`)}
+ ov(`<h2>${el?'Elite defeated!':'Victory!'}</h2>${extra}<p>Choose an animal to join your deck, or skip to keep it lean.${el?' Elite fights offer rarer animals.':''}</p>${choiceHTML(rewardOpts(el))}<button class="btn alt" data-act="skip">Skip</button>`)}
 const cloud=()=>{if(has('cloudberry')){P.max+=3;P.hp+=3}};
 const restHeal=()=>Math.round(P.max*.3)+(has('salmon')?10:0);
 function celebrate(big){const c=document.createElement('div');c.className='confetti';const ems=['🍃','🌿','🌸','✨','🍂','🌼','🦋'];
  for(let i=0;i<(big?70:40);i++){const e=document.createElement('i');e.textContent=ems[rnd(ems.length)];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(3+Math.random()*3)+'s';e.style.animationDelay=Math.random()*2.5+'s';e.style.fontSize=(14+Math.random()*16)+'px';c.appendChild(e)}
  document.body.appendChild(c);setTimeout(()=>c.remove(),9000)}
-function chapterClear(){const k=randomCharm();if(k)gainCharm(k);const nb=BIOMES[R.ch+1],b=biome();const prev=[...new Set(nb.starter)].filter(id=>CARDS[id].t==='atk'||CARDS[id].r==='signature').slice(0,3);
- celebrate();ov(`<h1>${b.name} breathes again!</h1>${storyImg('victory-chapter')}<p>${b.next}</p><p>Scout says goodbye to this pack and travels on alone. In ${nb.name.replace('The ','the ')}, Scout will need new friends: a fresh deck of local animals.</p><p class="note">Scout gains 30 Max HP, heals to full and keeps all charms.</p>${k?newCharmHTML(k):''}<div class="hero-art">${prev.map(id=>cardHTML(id)).join('')}</div><button class="btn" data-act="nextch">Travel to ${nb.name}</button>`)}
-function jumpCh(n){clearSave();newRun();R.ch=0;for(let i=1;i<n;i++)nextChapter()}
+function chapterClear(){const k=randomCharm();if(k)gainCharm(k);const nb=BIOMES[R.ch+1],b=biome();
+ celebrate();ov(`<h1>${b.name} breathes again!</h1>${storyImg('victory-chapter')}<p>${b.next}</p><p>Scout's whole pack travels on together. In ${nb.name.replace('The ','the ')} your animals grow stronger to match the tougher machines, and local animals will start joining you.</p><p class="note">Scout heals to full and gains ${CH_HP} Max HP. You keep your deck, upgrades and charms.</p>${k?newCharmHTML(k):''}<h2>Before you travel, pick one</h2><button class="btn" data-act="campUp">Train: upgrade 2 random cards</button> <button class="btn alt" data-act="campRm"${R.deck.length>5?'':' disabled'}>Release: remove 2 cards</button> <button class="btn alt" data-act="campRec">Recruit: a rare ${nb.name.replace('The ','')} animal</button>`)}
+function campUp(){const ups=[];for(let i=0;i<2;i++){R.lastUp=null;upRandom();if(R.lastUp)ups.push(R.lastUp)}sfx('up');ov(`<h2>Training done</h2>${ups.length?`<div class="choices">${ups.map(id=>cardHTML(id)).join('')}</div>`:'<p>Every card is already upgraded.</p>'}${nextChBtn()}`)}
+const nextChBtn=()=>`<button class="btn" data-act="nextch">Travel to ${BIOMES[R.ch+1].name}</button>`;
+function campRec(){const nb=BIOMES[R.ch+1].key,out=[];let g=0;while(out.length<3&&g++<60){const p=POOLS[nb][Math.random()<.5?'uncommon':'rare'],id=p[rnd(p.length)];if(!out.includes(id))out.push(id)}
+ ov(`<h2>A local animal wants to join</h2><p>Pick one. It joins at full strength.</p>${choiceHTML(out,'pickch')}`)}
+function jumpCh(n){clearSave();newRun();R.ch=0;for(let i=1;i<n;i++){const P0=POOLS[biome().key];['common','common','uncommon','uncommon','rare'].forEach(r=>R.deck.push(P0[r][rnd(P0[r].length)]));for(let j=0;j<3;j++)upRandom();const k=randomCharm();if(k)gainCharm(k);R.deck.splice(R.deck.indexOf('lemming-burrow'),1);nextChapter()}}
 function jumpCh2(){clearSave();newRun();R.ch=0;nextChapter()}
-function nextChapter(){R.ch++;R.deck=[...BIOMES[R.ch].starter];P.max+=30;P.hp=P.max;R.map=genMap(R.ch);R.cur=null;R.floor=0;R.visited=[];sfx('step');showMap()}
-function restScreen(){ov(`<h2>Campfire</h2><div class="big">🔥</div><p>Scout warms up by the fire. Pick one.</p><button class="btn" data-act="heal">Heal ${restHeal()} HP</button> <button class="btn alt" data-act="upgrade"${R.deck.some(canUp)?'':' disabled'}>Upgrade a card</button> <button class="btn alt" data-act="tough">+8 Max HP</button>`)}
+function nextChapter(){R.ch++;P.max+=CH_HP;P.hp=P.max;R.map=genMap(R.ch);R.cur=null;R.floor=0;R.visited=[];sfx('step');showMap()}
+function restScreen(){ov(`<h2>Campfire</h2><div class="big">🔥</div><p>Scout warms up by the fire. Pick one.</p><button class="btn" data-act="heal">Heal ${restHeal()} HP</button> <button class="btn alt" data-act="upgrade"${R.deck.some(canUp)?'':' disabled'}>Upgrade a card</button> <button class="btn alt" data-act="restrm"${R.deck.length>5?'':' disabled'}>Release an animal (remove a card)</button>`)}
 function upgradeScreen(){ov(`<h2>Upgrade a card</h2><p>Tap an animal to train it. Upgraded cards get a + and green name.</p><div class="grid">${R.deck.map((id,i)=>canUp(id)?cardHTML(id,'',`data-act="upsel" data-i="${i}"`):'').join('')}</div><button class="btn alt" data-act="rest">Back</button>`)}
 function upgradePreview(i){const id=R.deck[i];ov(`<h2>Upgrade ${CARDS[id].n}?</h2><div class="upg2">${cardHTML(id)}<span class="arrow">➜</span>${cardHTML(id+'+')}</div><button class="btn" data-act="upok" data-i="${i}">Upgrade</button> <button class="btn alt" data-act="upgrade">Pick another</button>`)}
-function treasure(){const k=randomCharm();if(k)gainCharm(k);const out=[];let guard=0;while(out.length<3&&guard++<60){const p=POOL[Math.random()<.65?'uncommon':'rare'],id=p[rnd(p.length)];if(!out.includes(id))out.push(id)}
+function treasure(){const k=randomCharm();if(k)gainCharm(k);const out=[];let guard=0;while(out.length<3&&guard++<60){const p=poolFor(Math.random()<.65?'uncommon':'rare'),id=p[rnd(p.length)];if(!out.includes(id))out.push(id)}
  ov(`<h2>Hidden cache!</h2>${k?'<p>You found a charm!</p>'+newCharmHTML(k):''}<p>The squirrels stashed something else, too. Choose an animal to join your deck.</p>${choiceHTML(out)}<button class="btn alt" data-act="skip">Leave it</button>`)}
 function upRandom(){const ix=R.deck.map((id,i)=>canUp(id)?i:-1).filter(i=>i>=0);if(!ix.length)return;const i=ix[rnd(ix.length)];R.deck[i]+='+';R.lastUp=R.deck[i]}
 function gainRandom(r){const p=POOL[r],id=p[rnd(p.length)];R.deck.push(id);R.lastGain=id}
@@ -869,9 +914,10 @@ const EVENTS=[
 ];
 function encounter(){const inB=i=>(EVENTS[i].b||'boreal')===biome().key;let pool=EVENTS.map((_,i)=>i).filter(i=>inB(i)&&!R.evSeen.includes(i));if(!pool.length)pool=EVENTS.map((_,i)=>i).filter(inB);const i=pool[rnd(pool.length)];R.evSeen.push(i);R.ev=i;const ev=EVENTS[i];
  ov(`<h2>${ev.t}</h2><div class="big">${ev.a}</div><p>${ev.d}</p>${ev.o.map((o,k)=>`<button class="btn ${k?'alt':''}" data-act="ev" data-i="${k}">${o[0]}</button>`).join(' ')}`)}
-function chooseEvent(k){const ev=EVENTS[R.ev],o=ev.o[k];R.lastGain=null;R.lastCharm=null;R.lastUp=null;if(o[1]()==='remove')return removeScreen();render();
+function chooseEvent(k){const ev=EVENTS[R.ev],o=ev.o[k];R.lastGain=null;R.lastCharm=null;R.lastUp=null;if(o[1]()==='remove')return removeScreen('next');render();
  ov(`<h2>${ev.t}</h2><p>${o[0]}.</p>${R.lastGain?`<div class="choices">${cardHTML(R.lastGain)}</div><p class="note">${CARDS[R.lastGain].n} joined your deck.</p>`:''}${R.lastCharm?newCharmHTML(R.lastCharm):''}${R.lastUp?`<div class="choices">${cardHTML(R.lastUp)}</div><p class="note">${CARDS[R.lastUp].n} is now upgraded.</p>`:''}<button class="btn" data-act="next">Continue</button>`)}
-function removeScreen(){ov(`<h2>Free an animal</h2><p>Tap a card to set that animal free. It leaves your deck for the rest of the run.</p><div class="grid">${R.deck.map((id,i)=>cardHTML(id,'',`data-act="rm" data-i="${i}"`)).join('')}</div><button class="btn alt" data-act="next">Keep them all</button>`)}
+let rmThen='next',rmLeft=1;
+function removeScreen(then='next',n=1){rmThen=then;rmLeft=n;ov(`<h2>Free an animal${n>1?` (${n} left)`:''}</h2><p>Tap a card to set that animal free. It leaves your deck for the rest of the run. A smaller deck draws your best cards more often.</p><div class="grid">${R.deck.map((id,i)=>cardHTML(id,'',`data-act="rm" data-i="${i}"`)).join('')}</div><button class="btn alt" data-act="${then==='rest'?'rest':then==='nextch'?'nextch':'next'}">${then==='rest'?'Back':'Keep the rest'}</button>`)}
 async function lose(){B.busy=true;if(R&&R.tut){tutClose();P.hp=P.max;return ov(`<h2>Close one!</h2><p>The bot got lucky. Want to try the tutorial again?</p><button class="btn" data-act="tut">Try again</button> <button class="btn alt" data-act="title">Main menu</button>`)}sfx('lose');music.set('calm');clearSave();
  const h=$('#heroSlot .unit');if(h)h.classList.add('ko');document.querySelectorAll('.foe:not(.dead)').forEach((f,i)=>{f.style.animationDelay=i*120+'ms';f.classList.add('cheer')});$('#app').classList.add('dusk');
  await new Promise(r=>setTimeout(r,1700));$('#app').classList.remove('dusk');
@@ -885,20 +931,27 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='pause')pauseMenu();else if(a==='resume')resume();else if(a==='deck')pile('Your deck',R?R.deck:STARTER,1);else if(a==='restart')confirmBox('Restart the run?','restartY');else if(a==='quit')confirmBox('Quit to the title screen?','quitY');
  else if(a==='quitY'){paused=false;saveRun();R=null;B=null;renderCharms();P=newHero();$('#map').hidden=true;$('#heroSlot').innerHTML='';$('#foes').innerHTML='';$('#hand').innerHTML='';render();title()}
  else if(a==='pick'){R.deck.push(b.dataset.id);if(R.map[R.cur]&&R.map[R.cur].type==='boss'){b.closest('.choices').innerHTML=`<p class="note">${CARDS[b.dataset.id].n} joined your deck.</p>`}else next()}else if(a==='nextch')nextChapter();else if(a==='skip'||a==='next')next();
- else if(a==='ev')chooseEvent(+b.dataset.i);else if(a==='rm'){R.deck.splice(+b.dataset.i,1);next()}
- else if(a==='heal'){P.hp=Math.min(P.max,P.hp+restHeal());cloud();next()}else if(a==='upgrade')upgradeScreen();else if(a==='rest')restScreen();else if(a==='upsel')upgradePreview(+b.dataset.i);else if(a==='upok'){sfx('up');R.deck[+b.dataset.i]+='+';cloud();next()}else if(a==='charms')charmList();else if(a==='tough'){P.max+=8;P.hp+=8;cloud();next()}});
+ else if(a==='ev')chooseEvent(+b.dataset.i);else if(a==='rm'){R.deck.splice(+b.dataset.i,1);if(rmThen==='rest'){cloud();next()}else if(rmThen==='nextch'){if(--rmLeft>0&&R.deck.length>5)removeScreen('nextch',rmLeft);else nextChapter()}else next()}else if(a==='restrm')removeScreen('rest');else if(a==='campUp')campUp();else if(a==='campRm')removeScreen('nextch',2);else if(a==='campRec')campRec();else if(a==='pickch'){R.deck.push(b.dataset.id);nextChapter()}
+ else if(a==='heal'){P.hp=Math.min(P.max,P.hp+restHeal());cloud();next()}else if(a==='upgrade')upgradeScreen();else if(a==='rest')restScreen();else if(a==='upsel')upgradePreview(+b.dataset.i);else if(a==='upok'){sfx('up');R.deck[+b.dataset.i]+='+';cloud();next()}else if(a==='charms')charmList();});
 $('#hand').addEventListener('click',e=>{const el=e.target.closest('.card');if(!el||!B||B.busy)return;e.stopPropagation();const i=+el.dataset.i,c=B.hand[i],d=CARDS[c.id];
  if(d.c==null){say(d.d);return}
  if(d.c>B.energy){say('Not enough Energy.');return}
  if(B.sel===c.u){if(d.tg){const a=alive();if(a.length===1)return play(i,a[0]);return say('Tap an enemy to target it.')}return play(i)}
  B.sel=c.u;say(d.tg?(alive().length>1?`Tap an enemy to use ${d.n}.`:'Tap the enemy, or the card again.'):'Tap the card again to play it.');render()});
 $('#field').addEventListener('click',e=>{if(!B||B.busy)return;const u=e.target.closest('.unit');const ci=B.sel==null?-1:B.hand.findIndex(c=>c.u===B.sel);
- if(u&&u.classList.contains('foe')){const f=B.foes.find(x=>x.id===u.dataset.id);if(ci>=0){const d=CARDS[B.hand[ci].id];return d.tg?play(ci,f):play(ci)}return say(intentDesc(f))}
+ if(u&&u.classList.contains('foe')){const f=B.foes.find(x=>x.id===u.dataset.id);if(ci>=0){const d=CARDS[B.hand[ci].id];return d.tg?play(ci,f):play(ci)}return say(intentDesc(f)+(Object.keys(f.s).length?' '+Object.entries(f.s).map(([k,v])=>STAT[k][0]+' '+v+': '+STAT[k][1].replace('X',v)).join(' '):''))}
  if(ci>=0&&!CARDS[B.hand[ci].id].tg)return play(ci);
  if(u)return say(Object.keys(P.s).length?Object.entries(P.s).map(([k,v])=>STAT[k][0]+' '+v+': '+STAT[k][1].replace('X',v)).join(' '):`Scout has ${P.hp} HP and ${P.block} Block.`);
  B.sel=null;say('');render()});
 $('#end').addEventListener('click',endTurn);
-document.addEventListener('click',e=>{const c=e.target.closest('#charms .charm,#mcharms .charm');if(!c)return;e.stopPropagation();const k=CHARMS[c.dataset.charm],t=k.n+': '+k.d;if(!$('#map').hidden)$('#mhint').textContent=t;else say(t)},true);
+let lpT=null,lpFired=0;
+function cardIdOf(el){if(el.closest('#hand')){const c=B&&B.hand[+el.dataset.i];return c&&c.id}if(el.dataset.id)return el.dataset.id;const n=el.querySelector('.cn span');if(!n)return null;const nm=n.innerHTML.replace('<br>',' ');return Object.keys(CARDS).find(k=>CARDS[k].n===nm)}
+function kwPop(id){const d=CARDS[id];const p=document.createElement('div');p.id='kwpop';p.innerHTML=`<div class="kt"><h3>${d.n}</h3><p>${kw(scaleDesc(d.d,cardMul(id)))}</p>${kwTips(id)||'<div>No special keywords.</div>'}<p class="note">Tap anywhere to close.</p></div>`;document.body.appendChild(p);p.addEventListener('click',e=>{e.stopPropagation();p.remove()})}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.card');if(!el)return;clearTimeout(lpT);lpFired=0;lpT=setTimeout(()=>{const id=cardIdOf(el);if(id&&CARDS[id]){lpFired=1;kwPop(id)}},550)},true);
+['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.abs(e.movementX)+Math.abs(e.movementY)<4)return;clearTimeout(lpT)},true));
+document.addEventListener('click',e=>{if(lpFired&&e.target.closest('.card')){lpFired=0;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
+document.addEventListener('click',e=>{const c=e.target.closest('#charms .charm,#mcharms .charm');if(!c)return;e.stopPropagation();const k=CHARMS[c.dataset.charm],t=k.n+': '+charmDesc(c.dataset.charm);if(!$('#map').hidden)$('#mhint').textContent=t;else say(t)},true);
 $('#drawBtn').addEventListener('click',()=>B&&pile('Draw pile',B.draw));
 $('#discBtn').addEventListener('click',()=>B&&pile('Discard pile',B.disc));
 $('#deckBtn').addEventListener('click',()=>pile('Your deck',R?R.deck:STARTER));
@@ -911,7 +964,7 @@ $('#legend').innerHTML=Object.entries(NODE).map(([k,[lab,bg,fg]])=>`<span><svg w
 addEventListener('keydown',e=>{if(e.key==='Escape'&&R){paused&&!$('#ov').hidden?resume():$('#ov').hidden&&pauseMenu()}else if(e.key==='e'&&$('#ov').hidden)endTurn()});
 $('#portrait').innerHTML='<img src="art/scout-face.jpg" alt="Scout">';
 P=newHero();render();title();
-window.WD={play:(i,t)=>play(i,t),endTurn:()=>endTurn(),alive:()=>alive(),calc:(a,b,v)=>calc(a,b,v),CARDS,jumpCh:n=>jumpCh(n),audio:()=>{audioInit();['card','hit','hurt','block','shield','heal','status','ko','turn','win','fanfare','lose','step','charm','click','up','swing'].forEach((k,i)=>setTimeout(()=>sfx(k),i*60));music.set('battle')},charm:k=>gainCharm(k),enter:id=>enterNode(id),fight:k=>{R.cur=Object.keys(R.map)[0];$('#map').hidden=true;startBattle(k)},get B(){return B},get P(){return P},get R(){return R}};
+window.WD={play:(i,t)=>play(i,t),endTurn:()=>endTurn(),alive:()=>alive(),calc:(a,b,v)=>calc(a,b,v),CARDS,jumpCh:n=>jumpCh(n),audio:()=>{audioInit();['card','hit','hurt','block','shield','heal','status','ko','turn','win','fanfare','lose','step','charm','click','up','swing'].forEach((k,i)=>setTimeout(()=>sfx(k),i*60));music.set('battle')},charm:k=>gainCharm(k),enter:id=>enterNode(id),fight:k=>{R.cur=Object.keys(R.map)[0];$('#map').hidden=true;startBattle(k)},get B(){return B},get P(){return P},get R(){return R},arch:id=>arch(id),lean:()=>lean()};
 }
 </script>
 </body></html>

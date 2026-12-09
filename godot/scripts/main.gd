@@ -37,6 +37,9 @@ var sel := -1                   # index of the selected card in hand
 var tut_i := 0
 var tut_then := "title"
 var paused := false
+var tip: PanelContainer          # keyword help above the hand while a card is picked up
+var tip_text: RichTextLabel
+var hold_layer: Control          # press-and-hold card help, above every menu
 
 
 func _ready() -> void:
@@ -65,6 +68,18 @@ func _ready() -> void:
 	UI.full(overlay)
 	overlay.visible = false
 	top_layer.add_child(overlay)
+	var hold_cl := CanvasLayer.new()
+	hold_cl.layer = 20
+	add_child(hold_cl)
+	hold_layer = Control.new()
+	UI.full(hold_layer)
+	hold_layer.visible = false
+	hold_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	hold_layer.gui_input.connect(func(e):
+		if e is InputEventMouseButton and not e.pressed:
+			hold_layer.visible = false)
+	hold_cl.add_child(hold_layer)
+	CardView.on_hold = card_help
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	_set_bg(0)
@@ -240,16 +255,70 @@ func charm_line(v: Control, k: String) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	h.add_child(UI.label(c.a, 44))
-	var t := UI.rich("[b]%s[/b]\n%s" % [c.n, c.d], 22)
+	var tag := ""
+	if c.has("arch"):
+		tag = " [i](%s build)[/i]" % Data.ARCH_NAME[c.arch]
+	var t := UI.rich("[b]%s[/b]\n%s%s" % [c.n, Data.charm_desc(k), tag], 22)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
 	v.add_child(h)
+
+
+## Press and hold any card: its text with grown numbers and every keyword explained.
+func card_help(id: String) -> void:
+	for c in hold_layer.get_children():
+		c.queue_free()
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, .55)
+	UI.full(dim)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hold_layer.add_child(dim)
+	var cc := CenterContainer.new()
+	UI.full(cc)
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hold_layer.add_child(cc)
+	var pnl := PanelContainer.new()
+	var st := UI.sb(UI.PARCH, Color("6b4423"), 4, 16, 6)
+	st.content_margin_left = 22
+	st.content_margin_right = 22
+	st.content_margin_top = 16
+	st.content_margin_bottom = 16
+	pnl.add_theme_stylebox_override("panel", st)
+	pnl.custom_minimum_size.x = minf(640, get_viewport_rect().size.x - 40)
+	pnl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cc.add_child(pnl)
+	var d: Dictionary = Data.CARDS[id]
+	var tips := Data.kw_tips(id)
+	var t := UI.rich("[b]%s[/b]\n%s\n\n%s\n\n[i]Tap anywhere to close.[/i]" % [d.n, UI.kw(Data.card_text(id)), tips if tips != "" else "No special keywords."], 24)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pnl.add_child(t)
+	hold_layer.visible = true
+
+
+func _update_tip() -> void:
+	if tip == null:
+		return
+	var sc := "" if battle == null or sel < 0 or sel >= battle.hand.size() else String(battle.hand[sel].id)
+	var t := Data.kw_tips(sc) if sc != "" else ""
+	tip.visible = t != ""
+	if t == "":
+		return
+	tip_text.text = t
+	var w := minf(660, get_viewport_rect().size.x - 30)
+	tip.size = Vector2(w, 0)
+	tip.reset_size()
+	tip.size.x = w
+	await get_tree().process_frame
+	if tip == null or not is_instance_valid(tip):
+		return
+	tip.global_position = Vector2((get_viewport_rect().size.x - w) / 2, hand_box.global_position.y - tip.size.y - 6)
 
 
 # ---------- title, story, help ----------
 func title() -> void:
 	battle = null
 	run = null
+	Data.cur_ch = 0
 	_clear_screen()
 	_set_bg(0)
 	Sound.mood("calm")
@@ -313,7 +382,10 @@ func help(back: Callable) -> void:
 			"[b]Your turn.[/b] You get 3 Energy and draw 5 cards. A card's cost is in its gold coin. Tap a card to pick it up, then tap an enemy to attack, or tap the card again to play a skill. Tap End Turn when you're done.",
 			"[b]Enemy turn.[/b] The bubble over each enemy shows its next move: ⚔ attack, 🛡 Block, ▲ power up, ▼ weaken you. Tap an enemy to read its move.",
 			"[b]Block[/b] soaks up damage and disappears at the start of your next turn. Your HP carries over between fights.",
-			"[b]The map.[/b] Pick a path one stop at a time: battles, elites, encounters, campfires and treasure, then the boss.",
+			"[b]The map.[/b] Pick a path one stop at a time: battles, elites, encounters, campfires and treasure, then the boss. At a campfire you heal, upgrade a card, or release (remove) a card.",
+			"[b]One long run.[/b] Your deck, upgrades and charms travel with you through all four lands. Each new land heals Scout to full and adds Max HP, but the machines get tougher. Older animals grow stronger to keep up (grown numbers show in green).",
+			"[b]Builds.[/b] Most animals lean [b]Fang[/b] (attack: damage, Pack, Ferocity) or [b]Hide[/b] (defense: Block, Thorns, Chill). Once you collect a few of one kind, rewards offer more of it. Skip rewards and release weak cards to keep your deck sharp.",
+			"[b]Keywords.[/b] Pick up a card to see what its keywords mean. Press and hold any card to read it anywhere.",
 			"[b]Charms[/b] are passive items shown under your HP. Elites and treasure give more."]:
 			v.add_child(UI.rich(t, 23))
 		btn(v, "Keywords", func(): keywords(back), false)
@@ -576,6 +648,21 @@ func _build_battle() -> void:
 	hand_box = Control.new()
 	hand_box.custom_minimum_size = Vector2(0, CardView.H + 42)
 	screen.add_child(hand_box)
+	if tip and is_instance_valid(tip):
+		tip.queue_free()
+	tip = PanelContainer.new()
+	var tst := UI.sb(UI.PARCH, Color("6b4423"), 3, 12, 4)
+	tst.content_margin_left = 12
+	tst.content_margin_right = 12
+	tst.content_margin_top = 6
+	tst.content_margin_bottom = 6
+	tip.add_theme_stylebox_override("panel", tst)
+	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip_text = UI.rich("", 20)
+	tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip.add_child(tip_text)
+	tip.visible = false
+	fx_layer.add_child(tip)
 	banner_l = UI.label("", 64, Color.WHITE, "title", 10)
 	UI.full(banner_l)
 	banner_l.modulate.a = 0
@@ -616,6 +703,7 @@ func _refresh() -> void:
 	end_btn.disabled = b.busy
 	_render_hand()
 	_render_charms()
+	_update_tip()
 
 
 func _sel_card() -> Dictionary:
@@ -716,7 +804,10 @@ func _unit_tapped(uv: UnitView) -> void:
 			parts.append("%s %d: %s" % [Data.STAT[k][0], u.s[k], String(Data.STAT[k][1]).replace("X", str(u.s[k]))])
 		msg.text = " ".join(parts) if parts.size() else "Scout has %d HP and %d Block." % [u.hp, u.block]
 	elif u.hp > 0:
-		msg.text = b.intent_desc(u)
+		var parts: Array = [b.intent_desc(u)]
+		for k in u.s:
+			parts.append("%s %d: %s" % [Data.STAT[k][0], u.s[k], String(Data.STAT[k][1]).replace("X", str(u.s[k]))])
+		msg.text = " ".join(parts)
 
 
 func _play(i: int, tgt: Unit) -> void:
@@ -835,8 +926,13 @@ func win_battle() -> void:
 	var el: bool = nd.type == "elite"
 	var healed := 0
 	if run.has("bandana") and run.P.hp < run.P.max_hp:
-		healed = mini(5, run.P.max_hp - run.P.hp)
+		healed = mini(Data.cs(5), run.P.max_hp - run.P.hp)
 		run.P.hp += healed
+	var trained := ""
+	if run.has("trail"):
+		run.last_up = ""
+		run.up_random()
+		trained = run.last_up
 	var charm := ""
 	if el:
 		charm = run.random_charm()
@@ -847,10 +943,13 @@ func win_battle() -> void:
 		h1(v, "Elite defeated!" if el else "Victory!")
 		if healed:
 			p(v, "🧣 Scout's Bandana: healed %d HP." % healed, 21, UI.WOOD)
+		if trained != "":
+			p(v, "👃 Scent Trail: %s is upgraded." % Data.CARDS[trained].n, 21, UI.WOOD)
 		if charm:
 			p(v, "The machine dropped a charm!")
 			charm_line(v, charm)
-		p(v, "Choose an animal to join your deck." + (" Elite fights offer rarer animals." if el else ""))
+		p(v, "Choose an animal to join your deck, or skip to keep it lean." + (" Elite fights offer rarer animals." if el else ""))
+		_build_hint(v, opts)
 		card_row(v, opts, func(id):
 			run.deck.append(id)
 			show_map(), .95)
@@ -880,24 +979,51 @@ func chapter_clear() -> void:
 		run.gain_charm(k)
 	var b := run.biome()
 	var nb: Dictionary = Data.BIOMES[run.ch + 1]
-	var prev: Array = []
-	for id in nb.starter:
-		var c: Dictionary = Data.CARDS[id]
-		if not prev.has(id) and (c.t == "atk" or c.r == "signature") and prev.size() < 3:
-			prev.append(id)
 	ov(func(v):
 		h1(v, "%s breathes again!" % b.name)
 		picture(v, "res://art/story/victory-chapter.jpg", 330)
 		p(v, b.get("next", ""))
-		p(v, "Scout says goodbye to this pack and travels on alone. In %s, Scout will need new friends: a fresh deck of local animals." % String(nb.name).replace("The ", "the "))
-		p(v, "Scout gains 30 Max HP, heals to full and keeps all charms.", 21, UI.WOOD)
+		p(v, "Scout's whole pack travels on together. In %s your animals grow stronger to match the tougher machines, and local animals will start joining you." % String(nb.name).replace("The ", "the "))
+		p(v, "Scout heals to full and gains %d Max HP. You keep your deck, upgrades and charms." % Data.CH_HP, 21, UI.WOOD)
 		if k:
 			charm_line(v, k)
-		card_row(v, prev, Callable(), .8)
-		btn(v, "Travel to %s" % nb.name, func():
-			run.next_chapter()
-			sfx("step")
-			show_map()))
+		h1(v, "Before you travel, pick one", 32)
+		btn(v, "Train: upgrade 2 random cards", func():
+			sfx("up")
+			var ups := run.camp_train()
+			ov(func(v2):
+				h1(v2, "Training done")
+				if ups.is_empty():
+					p(v2, "Every card is already upgraded.")
+				else:
+					card_row(v2, ups, Callable(), .9)
+				btn(v2, "Travel to %s" % nb.name, _travel)))
+		var rel := btn(v, "Release: remove 2 cards", func(): remove_screen(_travel, 2), false)
+		rel.disabled = run.deck.size() <= 5
+		btn(v, "Recruit: a rare %s animal" % String(nb.name).replace("The ", ""), func():
+			var opts := run.camp_recruit_opts()
+			ov(func(v2):
+				h1(v2, "A local animal wants to join")
+				p(v2, "Pick one. It joins at full strength.")
+				card_row(v2, opts, func(id):
+					run.deck.append(id)
+					_travel(), .95)), false))
+
+
+func _travel() -> void:
+	run.next_chapter()
+	sfx("step")
+	show_map()
+
+
+## Reward screens say which offer fits the build you are collecting.
+func _build_hint(v: Control, opts: Array) -> void:
+	var l := run.lean()
+	if l == "":
+		return
+	var fits: Array = opts.filter(func(i): return Data.arch(i) == l).map(func(i): return Data.CARDS[i].n)
+	if fits.size():
+		p(v, "Fits your %s build: %s" % [Data.ARCH_NAME[l], ", ".join(fits)], 20, Color(Data.ARCH_COL[l]))
 
 
 # ---------- map stops ----------
@@ -913,11 +1039,17 @@ func rest_screen() -> void:
 			show_map())
 		var up := btn(v, "Upgrade a card", upgrade_screen, false)
 		up.disabled = not run.deck.any(func(id): return Data.can_up(id))
-		btn(v, "+8 Max HP", func():
-			run.P.max_hp += 8
-			run.P.hp += 8
-			run.cloud()
-			show_map(), false))
+		var rel := btn(v, "Release an animal (remove a card)", _rest_release, false)
+		rel.disabled = run.deck.size() <= 5)
+
+
+func _rest_release() -> void:
+	remove_screen(_rest_released, 1, rest_screen)
+
+
+func _rest_released() -> void:
+	run.cloud()
+	show_map()
 
 
 func upgrade_screen() -> void:
@@ -966,6 +1098,7 @@ func treasure() -> void:
 			p(v, "You found a charm!")
 			charm_line(v, k)
 		p(v, "Something else is stashed here, too. Choose an animal to join your deck.")
+		_build_hint(v, opts)
 		card_row(v, opts, func(id):
 			run.deck.append(id)
 			show_map(), .95)
@@ -987,7 +1120,7 @@ func encounter() -> void:
 func choose_event(k: int) -> void:
 	var ev: Dictionary = Data.EVENTS[run.ev]
 	if run.choose_event(k) == "remove":
-		remove_screen()
+		remove_screen(show_map)
 		return
 	ov(func(v):
 		h1(v, ev.t)
@@ -1003,10 +1136,11 @@ func choose_event(k: int) -> void:
 		btn(v, "Continue", show_map))
 
 
-func remove_screen() -> void:
+## Remove n cards one at a time, then call done. back (if valid) is a Back button; otherwise "Keep the rest" calls done.
+func remove_screen(done: Callable, n := 1, back := Callable()) -> void:
 	ov(func(v):
-		h1(v, "Free an animal")
-		p(v, "Tap a card to set that animal free. It leaves your deck for the rest of the run.")
+		h1(v, "Free an animal" + (" (%d left)" % n if n > 1 else ""))
+		p(v, "Tap a card to set that animal free. It leaves your deck for the rest of the run. A smaller deck draws your best cards more often.")
 		var r := row(v)
 		for i in run.deck.size():
 			var holder := Control.new()
@@ -1018,9 +1152,16 @@ func remove_screen() -> void:
 			var idx := i
 			cv.tapped.connect(func(_c):
 				run.deck.remove_at(idx)
-				show_map())
+				if n > 1 and run.deck.size() > 5:
+					remove_screen(done, n - 1, back)
+				else:
+					done.call())
 			holder.add_child(cv)
-			r.add_child(holder))
+			r.add_child(holder)
+		if back.is_valid():
+			btn(v, "Back", back, false)
+		else:
+			btn(v, "Keep the rest", done, false))
 
 
 # ---------- menus during play ----------

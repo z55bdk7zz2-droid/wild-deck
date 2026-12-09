@@ -9,7 +9,7 @@ const src = html.split('<script>')[1].split('</script>')[0];
 const ast = acorn.parse(src, { ecmaVersion: 2022 });
 
 const WANT = ['STAT', 'CARDS', 'UP', 'CHARMS', 'STARTER', 'STARTER2', 'STARTER3', 'STARTER4', 'FOES', 'QUIPS', 'STORY',
-  'KWS', 'FIGHTS', 'FIGHTS2', 'FIGHTS3', 'FIGHTS4', 'BIOMES', 'EVENTS', 'TUTDECK', 'TUT', 'ART', 'SPRITES', 'ROWS', 'COLS'];
+  'KWS', 'FIGHTS', 'FIGHTS2', 'FIGHTS3', 'FIGHTS4', 'BIOMES', 'EVENTS', 'TUTDECK', 'TUT', 'ART', 'SPRITES', 'ROWS', 'COLS', 'SCALE', 'FOE_HP', 'FOE_ATK', 'CH_HP'];
 const decl = {};
 const top = ast.body.flatMap(s => s.type === 'BlockStatement' ? s.body : [s]);
 for (const st of top) if (st.type === 'VariableDeclaration') for (const d of st.declarations) if (WANT.includes(d.id.name)) decl[d.id.name] = d.init;

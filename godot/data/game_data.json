@@ -1517,6 +1517,30 @@
    "n": "North Star Compass",
    "a": "🧭",
    "d": "Once per run, when you would be knocked out, survive with 20 HP instead."
+  },
+  "shell": {
+   "n": "Snapping Turtle Shell",
+   "a": "🐢",
+   "arch": "hide",
+   "d": "Whenever a card gives you 10 or more Block, deal 3 damage to ALL enemies."
+  },
+  "burr": {
+   "n": "Burdock Burrs",
+   "a": "🌾",
+   "arch": "hide",
+   "d": "Start each turn with Thorns 2."
+  },
+  "alpha": {
+   "n": "Alpha's Mark",
+   "a": "🐾",
+   "arch": "fang",
+   "d": "When you play your 3rd attack in a turn, gain 1 Energy."
+  },
+  "trail": {
+   "n": "Scent Trail",
+   "a": "👃",
+   "arch": "fang",
+   "d": "After each fight, upgrade a random card."
   }
  },
  "STARTER": [
@@ -2444,9 +2468,11 @@
     "saw"
    ],
    [
-    "raccoon"
+    "raccoon",
+    "drone"
    ],
    [
+    "drone",
     "drone"
    ],
    [
@@ -2466,14 +2492,20 @@
     "drone"
    ],
    [
-    "pipe"
+    "pipe",
+    "raccoon"
    ],
    [
-    "sprayer"
+    "sprayer",
+    "drone"
    ],
    [
     "poacher",
     "drone"
+   ],
+   [
+    "saw",
+    "saw"
    ]
   ],
   [
@@ -2503,6 +2535,11 @@
    [
     "sprayer",
     "raccoon"
+   ],
+   [
+    "saw",
+    "raccoon",
+    "drone"
    ]
   ]
  ],
@@ -2512,10 +2549,15 @@
     "fencer"
    ],
    [
+    "duster",
     "duster"
    ],
    [
     "jeep"
+   ],
+   [
+    "lawyer",
+    "duster"
    ]
   ],
   [
@@ -2524,7 +2566,8 @@
     "fencer"
    ],
    [
-    "pump"
+    "pump",
+    "duster"
    ],
    [
     "jeep",
@@ -2533,6 +2576,10 @@
    [
     "duster",
     "duster"
+   ],
+   [
+    "fencer",
+    "fencer"
    ]
   ],
   [
@@ -2551,6 +2598,16 @@
    [
     "lawyer",
     "jeep"
+   ],
+   [
+    "duster",
+    "duster",
+    "fencer"
+   ],
+   [
+    "lawyer",
+    "fencer",
+    "duster"
    ]
   ]
  ],
@@ -2560,10 +2617,15 @@
     "torch"
    ],
    [
+    "palm",
     "palm"
    ],
    [
     "smuggler"
+   ],
+   [
+    "torch",
+    "palm"
    ]
   ],
   [
@@ -2572,7 +2634,8 @@
     "torch"
    ],
    [
-    "dredge"
+    "dredge",
+    "palm"
    ],
    [
     "rancher"
@@ -2580,6 +2643,10 @@
    [
     "smuggler",
     "palm"
+   ],
+   [
+    "torch",
+    "torch"
    ]
   ],
   [
@@ -2598,6 +2665,11 @@
    [
     "rancher",
     "smuggler"
+   ],
+   [
+    "palm",
+    "torch",
+    "palm"
    ]
   ]
  ],
@@ -2607,10 +2679,14 @@
     "barge"
    ],
    [
-    "slick"
+    "slick",
+    "barge"
    ],
    [
     "finner"
+   ],
+   [
+    "slick"
    ]
   ],
   [
@@ -2619,7 +2695,8 @@
     "slick"
    ],
    [
-    "trawler"
+    "trawler",
+    "barge"
    ],
    [
     "whaler"
@@ -2627,6 +2704,10 @@
    [
     "finner",
     "barge"
+   ],
+   [
+    "slick",
+    "slick"
    ]
   ],
   [
@@ -2645,6 +2726,11 @@
    [
     "whaler",
     "finner"
+   ],
+   [
+    "barge",
+    "slick",
+    "barge"
    ]
   ]
  ],
@@ -2672,9 +2758,11 @@
       "saw"
      ],
      [
-      "raccoon"
+      "raccoon",
+      "drone"
      ],
      [
+      "drone",
       "drone"
      ],
      [
@@ -2694,14 +2782,20 @@
       "drone"
      ],
      [
-      "pipe"
+      "pipe",
+      "raccoon"
      ],
      [
-      "sprayer"
+      "sprayer",
+      "drone"
      ],
      [
       "poacher",
       "drone"
+     ],
+     [
+      "saw",
+      "saw"
      ]
     ],
     [
@@ -2731,12 +2825,25 @@
      [
       "sprayer",
       "raccoon"
+     ],
+     [
+      "saw",
+      "raccoon",
+      "drone"
      ]
     ]
    ],
    "elites": [
-    "truck",
-    "harvester"
+    [
+     "truck"
+    ],
+    [
+     "truck",
+     "raccoon"
+    ],
+    [
+     "harvester"
+    ]
    ],
    "bosses": [
     "baron",
@@ -2767,10 +2874,15 @@
       "fencer"
      ],
      [
+      "duster",
       "duster"
      ],
      [
       "jeep"
+     ],
+     [
+      "lawyer",
+      "duster"
      ]
     ],
     [
@@ -2779,7 +2891,8 @@
       "fencer"
      ],
      [
-      "pump"
+      "pump",
+      "duster"
      ],
      [
       "jeep",
@@ -2788,6 +2901,10 @@
      [
       "duster",
       "duster"
+     ],
+     [
+      "fencer",
+      "fencer"
      ]
     ],
     [
@@ -2806,11 +2923,27 @@
      [
       "lawyer",
       "jeep"
+     ],
+     [
+      "duster",
+      "duster",
+      "fencer"
+     ],
+     [
+      "lawyer",
+      "fencer",
+      "duster"
      ]
     ]
    ],
    "elites": [
-    "combine"
+    [
+     "combine"
+    ],
+    [
+     "combine",
+     "duster"
+    ]
    ],
    "bosses": [
     "titan"
@@ -2840,10 +2973,15 @@
       "torch"
      ],
      [
+      "palm",
       "palm"
      ],
      [
       "smuggler"
+     ],
+     [
+      "torch",
+      "palm"
      ]
     ],
     [
@@ -2852,7 +2990,8 @@
       "torch"
      ],
      [
-      "dredge"
+      "dredge",
+      "palm"
      ],
      [
       "rancher"
@@ -2860,6 +2999,10 @@
      [
       "smuggler",
       "palm"
+     ],
+     [
+      "torch",
+      "torch"
      ]
     ],
     [
@@ -2878,11 +3021,22 @@
      [
       "rancher",
       "smuggler"
+     ],
+     [
+      "palm",
+      "torch",
+      "palm"
      ]
     ]
    ],
    "elites": [
-    "damcrawler"
+    [
+     "damcrawler"
+    ],
+    [
+     "damcrawler",
+     "palm"
+    ]
    ],
    "bosses": [
     "chairman"
@@ -2912,10 +3066,14 @@
       "barge"
      ],
      [
-      "slick"
+      "slick",
+      "barge"
      ],
      [
       "finner"
+     ],
+     [
+      "slick"
      ]
     ],
     [
@@ -2924,7 +3082,8 @@
       "slick"
      ],
      [
-      "trawler"
+      "trawler",
+      "barge"
      ],
      [
       "whaler"
@@ -2932,6 +3091,10 @@
      [
       "finner",
       "barge"
+     ],
+     [
+      "slick",
+      "slick"
      ]
     ],
     [
@@ -2950,11 +3113,22 @@
      [
       "whaler",
       "finner"
+     ],
+     [
+      "barge",
+      "slick",
+      "barge"
      ]
     ]
    ],
    "elites": [
-    "rig"
+    [
+     "rig"
+    ],
+    [
+     "rig",
+     "barge"
+    ]
    ],
    "bosses": [
     "kraken"
@@ -3280,7 +3454,7 @@
    "t": "Your Block absorbed the hit! Block wears off at the start of your turn, so gain it when an attack is coming."
   },
   {
-   "t": "Goshawk Dive also gave the bot Chill, so it hits softer. Tap any unit to read its statuses. All keywords are listed in the pause menu.",
+   "t": "Goshawk Dive also gave the bot Chill, so it hits softer. Tap any unit to read its statuses. When you pick up a card, its keywords are explained above your hand.",
    "hl": "#helpBtn"
   },
   {
@@ -3425,5 +3599,24 @@
   "baron"
  ],
  "ROWS": 8,
- "COLS": 4
+ "COLS": 4,
+ "SCALE": [
+  1,
+  1.5,
+  2,
+  2.5
+ ],
+ "FOE_HP": [
+  1,
+  1.25,
+  1.35,
+  1.55
+ ],
+ "FOE_ATK": [
+  1,
+  1.25,
+  1.5,
+  1.75
+ ],
+ "CH_HP": 20
 }

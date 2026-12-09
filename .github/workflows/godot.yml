@@ -2,7 +2,7 @@ name: Godot app
 
 on:
   push:
-    branches: [main, "godot-**"]
+    branches: [main, "godot-**", "claude/**"]
   pull_request:
   workflow_dispatch:
 
